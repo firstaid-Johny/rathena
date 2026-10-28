@@ -1,0 +1,61 @@
+// ROS Spirit color preview. Client assets must be installed before testing.
+// IDs 350..354 are declared in script.hpp and the Client HatEffectIDs wrapper.
+// No server timer is needed: RGB is animated by the STR color keyframes.
+// Position: @warp prontera 204 181
+// Reload: @reloadnpcfile npc/custom/ros_spirit_colors.txt
+
+prontera,204,181,4	script	ROS Spirit Colors::FA_ROS_SPIRIT_COLORS	4_M_SAGE_C,{
+	mes "[ROS Spirit Colors]";
+	mes "Choose a color to preview on your character.";
+	mes "Unequip other aura effects first so the colors do not overlap.";
+	.@choice = select("Purple / Black:Gold:Red:Green:RGB loop:Stop preview:Cancel");
+	if (.@choice == 7)
+		close;
+	if (.@choice == 6) {
+		callsub L_Clear;
+		mes "Preview stopped.";
+		close;
+	}
+	.@index = .@choice - 1;
+	if (.@index < 0 || .@index >= getarraysize(.effects))
+		close;
+	.@effect = .effects[.@index];
+	if (@ROSColorPreview != .@effect || !has_hateffect(.@effect)) {
+		callsub L_Clear;
+		if (!has_hateffect(.@effect)) {
+			hateffect .@effect, true;
+			@ROSColorPreviewAdded = 1;
+		}
+		@ROSColorPreview = .@effect;
+	}
+	mes .names$[.@index];
+	mes "Hat Effect ID: " + .@effect;
+	if (.@effect == HAT_EF_ROS_RGB)
+		mes "Colors cycle continuously on the Client.";
+	close;
+
+L_Clear:
+	if (@ROSColorPreview > 0 && @ROSColorPreviewAdded) {
+		if (has_hateffect(@ROSColorPreview))
+			hateffect @ROSColorPreview, false;
+		recalculatestat;
+	}
+	@ROSColorPreview = 0;
+	@ROSColorPreviewAdded = 0;
+	return;
+
+OnInit:
+	setarray .effects[0],
+		HAT_EF_ROS_PURPLE_BLACK,
+		HAT_EF_ROS_GOLD,
+		HAT_EF_ROS_RED,
+		HAT_EF_ROS_GREEN,
+		HAT_EF_ROS_RGB;
+	setarray .names$[0],
+		"Purple / Black",
+		"Gold",
+		"Red",
+		"Green",
+		"RGB loop";
+	end;
+}

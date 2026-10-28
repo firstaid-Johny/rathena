@@ -1,0 +1,896 @@
+// BASE -> KR -> JRO additions and recovered missing effects.
+// Map: @warp guild_vs4 50 50. Only verified resources are displayed.
+// North: Hat Effects. South: Accessories. Two center-south models: Robes.
+// Footprints are selected on the player at guild_vs4 50,48.
+// No periodic timer, SQL, or player inventory changes.
+// Full catalog: doc/client_kr_jro_merge/display_status.csv
+
+// Recovered BASE: HAT_EF_MERMAID_LONGING
+guild_vs4,34,70,4	script	HAT_EF_MERMAID_LONGING::MRG_HAT_2	4_F_08_STATUE,{
+	mes "[HAT_EF_MERMAID_LONGING]";
+	mes "HAT_EF_MERMAID_LONGING";
+	mes "ID: 2 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (34,70)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_MERMAID_LONGING, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_CAMELLIA_HAIR_PIN
+guild_vs4,38,70,4	script	HAT_EF_CAMELLIA_HAIR_PIN::MRG_HAT_40	4_F_08_STATUE,{
+	mes "[HAT_EF_CAMELLIA_HAIR_PIN]";
+	mes "HAT_EF_CAMELLIA_HAIR_PIN";
+	mes "ID: 40 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (38,70)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_CAMELLIA_HAIR_PIN, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_GOLD_SHOWER
+guild_vs4,42,70,4	script	HAT_EF_GOLD_SHOWER::MRG_HAT_48	4_F_08_STATUE,{
+	mes "[HAT_EF_GOLD_SHOWER]";
+	mes "HAT_EF_GOLD_SHOWER";
+	mes "ID: 48 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (42,70)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_GOLD_SHOWER, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_SHINING_ANGEL_WING
+guild_vs4,46,70,4	script	HAT_EF_C_SHINING_ANGEL_WING::MRG_HAT_85	4_F_08_STATUE,{
+	mes "[HAT_EF_C_SHINING_ANGEL_WING]";
+	mes "HAT_EF_C_SHINING_ANGEL_WING";
+	mes "ID: 85 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (46,70)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_SHINING_ANGEL_WING, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_MAGIC_STAR_TW
+guild_vs4,54,70,4	script	HAT_EF_MAGIC_STAR_TW::MRG_HAT_86	4_F_08_STATUE,{
+	mes "[HAT_EF_MAGIC_STAR_TW]";
+	mes "HAT_EF_MAGIC_STAR_TW";
+	mes "ID: 86 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (54,70)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_MAGIC_STAR_TW, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_MAPLE_WHICH_FALLS_RD
+guild_vs4,58,70,4	script	HAT_EF_C_MAPLE_WHICH_FALLS_RD::MRG_HAT_89	4_F_08_STATUE,{
+	mes "[HAT_EF_C_MAPLE_WHICH_FALLS_RD]";
+	mes "HAT_EF_C_MAPLE_WHICH_FALLS_RD";
+	mes "ID: 89 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (58,70)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_MAPLE_WHICH_FALLS_RD, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_GHOST_EFFECT
+guild_vs4,62,70,4	script	HAT_EF_C_GHOST_EFFECT::MRG_HAT_96	4_F_08_STATUE,{
+	mes "[HAT_EF_C_GHOST_EFFECT]";
+	mes "HAT_EF_C_GHOST_EFFECT";
+	mes "ID: 96 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (62,70)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_GHOST_EFFECT, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_SUDDEN_WEALTH_TW
+guild_vs4,66,70,4	script	HAT_EF_C_SUDDEN_WEALTH_TW::MRG_HAT_133	4_F_08_STATUE,{
+	mes "[HAT_EF_C_SUDDEN_WEALTH_TW]";
+	mes "HAT_EF_C_SUDDEN_WEALTH_TW";
+	mes "ID: 133 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (66,70)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_SUDDEN_WEALTH_TW, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_FALLING_SNOW
+guild_vs4,34,67,4	script	HAT_EF_FALLING_SNOW::MRG_HAT_151	4_F_08_STATUE,{
+	mes "[HAT_EF_FALLING_SNOW]";
+	mes "HAT_EF_FALLING_SNOW";
+	mes "ID: 151 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (34,67)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_FALLING_SNOW, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_KYEL_HYRE_ULTI_TW
+guild_vs4,38,67,4	script	HAT_EF_C_KYEL_HYRE_ULTI_TW::MRG_HAT_153	4_F_08_STATUE,{
+	mes "[HAT_EF_C_KYEL_HYRE_ULTI_TW]";
+	mes "HAT_EF_C_KYEL_HYRE_ULTI_TW";
+	mes "ID: 153 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (38,67)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_KYEL_HYRE_ULTI_TW, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_MASTER
+guild_vs4,42,67,4	script	HAT_EF_C_MASTER::MRG_HAT_154	4_F_08_STATUE,{
+	mes "[HAT_EF_C_MASTER]";
+	mes "HAT_EF_C_MASTER";
+	mes "ID: 154 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (42,67)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_MASTER, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_SPOT_LIGHT
+guild_vs4,46,67,4	script	HAT_EF_C_SPOT_LIGHT::MRG_HAT_174	4_F_08_STATUE,{
+	mes "[HAT_EF_C_SPOT_LIGHT]";
+	mes "HAT_EF_C_SPOT_LIGHT";
+	mes "ID: 174 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (46,67)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_SPOT_LIGHT, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_20TH_SCARF_J
+guild_vs4,54,67,4	script	HAT_EF_20TH_SCARF_J::MRG_HAT_178	4_F_08_STATUE,{
+	mes "[HAT_EF_20TH_SCARF_J]";
+	mes "HAT_EF_20TH_SCARF_J";
+	mes "ID: 178 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (54,67)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_20TH_SCARF_J, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_1ST_EVT_HAT_MSP
+guild_vs4,58,67,4	script	HAT_EF_C_1ST_EVT_HAT_MSP::MRG_HAT_181	4_F_08_STATUE,{
+	mes "[HAT_EF_C_1ST_EVT_HAT_MSP]";
+	mes "HAT_EF_C_1ST_EVT_HAT_MSP";
+	mes "ID: 181 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (58,67)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_1ST_EVT_HAT_MSP, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_1ST_EVT_BALLOON_MSP
+guild_vs4,62,67,4	script	HAT_EF_C_1ST_EVT_BALLOON_MSP::MRG_HAT_182	4_F_08_STATUE,{
+	mes "[HAT_EF_C_1ST_EVT_BALLOON_MSP]";
+	mes "HAT_EF_C_1ST_EVT_BALLOON_MSP";
+	mes "ID: 182 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (62,67)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_1ST_EVT_BALLOON_MSP, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_DARK_LORD_MANTEAU
+guild_vs4,30,64,4	script	HAT_EF_C_DARK_LORD_MANTEAU::MRG_HAT_187	4_F_08_STATUE,{
+	mes "[HAT_EF_C_DARK_LORD_MANTEAU]";
+	mes "HAT_EF_C_DARK_LORD_MANTEAU";
+	mes "ID: 187 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (30,64)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_DARK_LORD_MANTEAU, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_15TH_NOV_HELMET
+guild_vs4,70,64,4	script	HAT_EF_C_15TH_NOV_HELMET::MRG_HAT_221	4_F_08_STATUE,{
+	mes "[HAT_EF_C_15TH_NOV_HELMET]";
+	mes "HAT_EF_C_15TH_NOV_HELMET";
+	mes "ID: 221 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (70,64)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_15TH_NOV_HELMET, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_INTERDIMENSIONAL_RIFT
+guild_vs4,30,61,4	script	HAT_EF_INTERDIMENSIONAL_RIFT::MRG_HAT_236	4_F_08_STATUE,{
+	mes "[HAT_EF_INTERDIMENSIONAL_RIFT]";
+	mes "HAT_EF_INTERDIMENSIONAL_RIFT";
+	mes "ID: 236 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (30,61)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_INTERDIMENSIONAL_RIFT, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_FH_LOSTWING
+guild_vs4,38,61,4	script	HAT_EF_C_FH_LOSTWING::MRG_HAT_239	4_F_08_STATUE,{
+	mes "[HAT_EF_C_FH_LOSTWING]";
+	mes "HAT_EF_C_FH_LOSTWING";
+	mes "ID: 239 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (38,61)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_FH_LOSTWING, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_S_BEELZEBUB_WING
+guild_vs4,42,61,4	script	HAT_EF_C_S_BEELZEBUB_WING::MRG_HAT_279	4_F_08_STATUE,{
+	mes "[HAT_EF_C_S_BEELZEBUB_WING]";
+	mes "HAT_EF_C_S_BEELZEBUB_WING";
+	mes "ID: 279 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (42,61)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_S_BEELZEBUB_WING, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_SOLID_STATE_RECOGNITION
+guild_vs4,46,61,4	script	HAT_EF_SOLID_STATE_RECOGNITION::MRG_HAT_281	4_F_08_STATUE,{
+	mes "[HAT_EF_SOLID_STATE_RECOGNITION]";
+	mes "HAT_EF_SOLID_STATE_RECOGNITION";
+	mes "ID: 281 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (46,61)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_SOLID_STATE_RECOGNITION, true, getnpcid(0);
+	end;
+}
+
+// Recovered BASE: HAT_EF_C_CURSED_SERPENT
+guild_vs4,54,61,4	script	HAT_EF_C_CURSED_SERPENT::MRG_HAT_282	4_F_08_STATUE,{
+	mes "[HAT_EF_C_CURSED_SERPENT]";
+	mes "HAT_EF_C_CURSED_SERPENT";
+	mes "ID: 282 | Source: Recovered BASE";
+	mes "Map: guild_vs4 (54,61)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_CURSED_SERPENT, true, getnpcid(0);
+	end;
+}
+
+// KR: HAT_EF_C_Qualifier26_1st
+guild_vs4,58,61,4	script	HAT_EF_C_Qualifier26_1st::MRG_HAT_306	4_F_08_STATUE,{
+	mes "[HAT_EF_C_Qualifier26_1st]";
+	mes "HAT_EF_C_Qualifier26_1st";
+	mes "ID: 306 | Source: KR";
+	mes "Map: guild_vs4 (58,61)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_QUALIFIER26_1ST, true, getnpcid(0);
+	end;
+}
+
+// KR: HAT_EF_C_Qualifier26_2nd
+guild_vs4,70,61,4	script	HAT_EF_C_Qualifier26_2nd::MRG_HAT_307	4_F_08_STATUE,{
+	mes "[HAT_EF_C_Qualifier26_2nd]";
+	mes "HAT_EF_C_Qualifier26_2nd";
+	mes "ID: 307 | Source: KR";
+	mes "Map: guild_vs4 (70,61)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_QUALIFIER26_2ND, true, getnpcid(0);
+	end;
+}
+
+// KR: HAT_EF_C_Qualifier26_3rd
+guild_vs4,38,58,4	script	HAT_EF_C_Qualifier26_3rd::MRG_HAT_308	4_F_08_STATUE,{
+	mes "[HAT_EF_C_Qualifier26_3rd]";
+	mes "HAT_EF_C_Qualifier26_3rd";
+	mes "ID: 308 | Source: KR";
+	mes "Map: guild_vs4 (38,58)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_QUALIFIER26_3RD, true, getnpcid(0);
+	end;
+}
+
+// KR: HAT_EF_C_Thoughts_Window
+guild_vs4,58,58,4	script	HAT_EF_C_Thoughts_Window::MRG_HAT_309	4_F_08_STATUE,{
+	mes "[HAT_EF_C_Thoughts_Window]";
+	mes "HAT_EF_C_Thoughts_Window";
+	mes "ID: 309 | Source: KR";
+	mes "Map: guild_vs4 (58,58)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_THOUGHTS_WINDOW, true, getnpcid(0);
+	end;
+}
+
+// KR: HAT_EF_C_Black_Thunder_BL
+guild_vs4,62,58,4	script	HAT_EF_C_Black_Thunder_BL::MRG_HAT_310	4_F_08_STATUE,{
+	mes "[HAT_EF_C_Black_Thunder_BL]";
+	mes "HAT_EF_C_Black_Thunder_BL";
+	mes "ID: 310 | Source: KR";
+	mes "Map: guild_vs4 (62,58)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_BLACK_THUNDER_BL, true, getnpcid(0);
+	end;
+}
+
+// KR: HAT_EF_C_BLACK_THUNDER_AW
+guild_vs4,38,55,4	script	HAT_EF_C_BLACK_THUNDER_AW::MRG_HAT_311	4_F_08_STATUE,{
+	mes "[HAT_EF_C_BLACK_THUNDER_AW]";
+	mes "HAT_EF_C_BLACK_THUNDER_AW";
+	mes "ID: 311 | Source: KR";
+	mes "Map: guild_vs4 (38,55)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_C_BLACK_THUNDER_AW, true, getnpcid(0);
+	end;
+}
+
+// KR: HAT_EF_SNS_Deviruchi
+guild_vs4,46,55,4	script	HAT_EF_SNS_Deviruchi::MRG_HAT_312	4_F_08_STATUE,{
+	mes "[HAT_EF_SNS_Deviruchi]";
+	mes "HAT_EF_SNS_Deviruchi";
+	mes "ID: 312 | Source: KR";
+	mes "Map: guild_vs4 (46,55)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_SNS_DEVIRUCHI, true, getnpcid(0);
+	end;
+}
+
+// KR: HAT_EF_SNS_Poring
+guild_vs4,62,55,4	script	HAT_EF_SNS_Poring::MRG_HAT_313	4_F_08_STATUE,{
+	mes "[HAT_EF_SNS_Poring]";
+	mes "HAT_EF_SNS_Poring";
+	mes "ID: 313 | Source: KR";
+	mes "Map: guild_vs4 (62,55)";
+	close;
+
+OnInit:
+	hateffect HAT_EF_SNS_PORING, true, getnpcid(0);
+	end;
+}
+
+// KR: ACCESSORY_C_CLB_BS_Head
+guild_vs4,38,46,0	script	ACC 2833::MRG_ACCESSORY_2833	JOB_NOVICE,{
+	mes "[ACC 2833]";
+	mes "ACCESSORY_C_CLB_BS_Head";
+	mes "ID: 2833 | Source: KR";
+	mes "Map: guild_vs4 (38,46)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2833;
+	end;
+}
+
+// KR: ACCESSORY_C_CLB_BS_Hood_B
+guild_vs4,38,43,0	script	ACC 2834::MRG_ACCESSORY_2834	JOB_NOVICE,{
+	mes "[ACC 2834]";
+	mes "ACCESSORY_C_CLB_BS_Hood_B";
+	mes "ID: 2834 | Source: KR";
+	mes "Map: guild_vs4 (38,43)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2834;
+	end;
+}
+
+// KR: ACCESSORY_C_CLB_BS_Hood_M
+guild_vs4,62,43,0	script	ACC 2835::MRG_ACCESSORY_2835	JOB_NOVICE,{
+	mes "[ACC 2835]";
+	mes "ACCESSORY_C_CLB_BS_Hood_M";
+	mes "ID: 2835 | Source: KR";
+	mes "Map: guild_vs4 (62,43)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2835;
+	end;
+}
+
+// KR: ACCESSORY_C_CLB_BS_Hood_F
+guild_vs4,38,40,0	script	ACC 2836::MRG_ACCESSORY_2836	JOB_NOVICE,{
+	mes "[ACC 2836]";
+	mes "ACCESSORY_C_CLB_BS_Hood_F";
+	mes "ID: 2836 | Source: KR";
+	mes "Map: guild_vs4 (38,40)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2836;
+	end;
+}
+
+// KR: ACCESSORY_C_CLB_BS_Hood_GM
+guild_vs4,42,40,0	script	ACC 2837::MRG_ACCESSORY_2837	JOB_NOVICE,{
+	mes "[ACC 2837]";
+	mes "ACCESSORY_C_CLB_BS_Hood_GM";
+	mes "ID: 2837 | Source: KR";
+	mes "Map: guild_vs4 (42,40)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2837;
+	end;
+}
+
+// KR: ACCESSORY_C_CLB_BS_Hood_GF
+guild_vs4,58,40,0	script	ACC 2838::MRG_ACCESSORY_2838	JOB_NOVICE,{
+	mes "[ACC 2838]";
+	mes "ACCESSORY_C_CLB_BS_Hood_GF";
+	mes "ID: 2838 | Source: KR";
+	mes "Map: guild_vs4 (58,40)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2838;
+	end;
+}
+
+// KR: ACCESSORY_C_CLB_BS_Pilot_Fish
+guild_vs4,62,40,0	script	ACC 2839::MRG_ACCESSORY_2839	JOB_NOVICE,{
+	mes "[ACC 2839]";
+	mes "ACCESSORY_C_CLB_BS_Pilot_Fish";
+	mes "ID: 2839 | Source: KR";
+	mes "Map: guild_vs4 (62,40)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2839;
+	end;
+}
+
+// KR: ACCESSORY_C_CLB_BS_Mini
+guild_vs4,42,37,0	script	ACC 2840::MRG_ACCESSORY_2840	JOB_NOVICE,{
+	mes "[ACC 2840]";
+	mes "ACCESSORY_C_CLB_BS_Mini";
+	mes "ID: 2840 | Source: KR";
+	mes "Map: guild_vs4 (42,37)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2840;
+	end;
+}
+
+// KR: ACCESSORY_C_Nf_Stamp
+guild_vs4,46,37,0	script	ACC 2852::MRG_ACCESSORY_2852	JOB_NOVICE,{
+	mes "[ACC 2852]";
+	mes "ACCESSORY_C_Nf_Stamp";
+	mes "ID: 2852 | Source: KR";
+	mes "Map: guild_vs4 (46,37)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2852;
+	end;
+}
+
+// KR: ACCESSORY_C_Gerero_Hair
+guild_vs4,54,37,0	script	ACC 2858::MRG_ACCESSORY_2858	JOB_NOVICE,{
+	mes "[ACC 2858]";
+	mes "ACCESSORY_C_Gerero_Hair";
+	mes "ID: 2858 | Source: KR";
+	mes "Map: guild_vs4 (54,37)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2858;
+	end;
+}
+
+// KR: ACCESSORY_C_Hanom_Hair
+guild_vs4,58,37,0	script	ACC 2859::MRG_ACCESSORY_2859	JOB_NOVICE,{
+	mes "[ACC 2859]";
+	mes "ACCESSORY_C_Hanom_Hair";
+	mes "ID: 2859 | Source: KR";
+	mes "Map: guild_vs4 (58,37)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2859;
+	end;
+}
+
+// KR: ACCESSORY_C_Gerero_Hairpin
+guild_vs4,66,34,0	script	ACC 2860::MRG_ACCESSORY_2860	JOB_NOVICE,{
+	mes "[ACC 2860]";
+	mes "ACCESSORY_C_Gerero_Hairpin";
+	mes "ID: 2860 | Source: KR";
+	mes "Map: guild_vs4 (66,34)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2860;
+	end;
+}
+
+// KR: ACCESSORY_C_Sirena_Hairband
+guild_vs4,38,31,0	script	ACC 2861::MRG_ACCESSORY_2861	JOB_NOVICE,{
+	mes "[ACC 2861]";
+	mes "ACCESSORY_C_Sirena_Hairband";
+	mes "ID: 2861 | Source: KR";
+	mes "Map: guild_vs4 (38,31)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2861;
+	end;
+}
+
+// KR: ACCESSORY_C_Blink_Eyes_Hanom
+guild_vs4,42,31,0	script	ACC 2862::MRG_ACCESSORY_2862	JOB_NOVICE,{
+	mes "[ACC 2862]";
+	mes "ACCESSORY_C_Blink_Eyes_Hanom";
+	mes "ID: 2862 | Source: KR";
+	mes "Map: guild_vs4 (42,31)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2862;
+	end;
+}
+
+// KR: ACCESSORY_C_Diosa_Rod
+guild_vs4,46,31,0	script	ACC 2863::MRG_ACCESSORY_2863	JOB_NOVICE,{
+	mes "[ACC 2863]";
+	mes "ACCESSORY_C_Diosa_Rod";
+	mes "ID: 2863 | Source: KR";
+	mes "Map: guild_vs4 (46,31)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2863;
+	end;
+}
+
+// KR: ACCESSORY_C_Bluehole_Bubble
+guild_vs4,54,31,0	script	ACC 2864::MRG_ACCESSORY_2864	JOB_NOVICE,{
+	mes "[ACC 2864]";
+	mes "ACCESSORY_C_Bluehole_Bubble";
+	mes "ID: 2864 | Source: KR";
+	mes "Map: guild_vs4 (54,31)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2864;
+	end;
+}
+
+// KR: ACCESSORY_C_Tassie_Helm
+guild_vs4,58,31,0	script	ACC 2865::MRG_ACCESSORY_2865	JOB_NOVICE,{
+	mes "[ACC 2865]";
+	mes "ACCESSORY_C_Tassie_Helm";
+	mes "ID: 2865 | Source: KR";
+	mes "Map: guild_vs4 (58,31)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2865;
+	end;
+}
+
+// KR: ACCESSORY_C_Black_Dragon_Style2
+guild_vs4,62,31,0	script	ACC 2872::MRG_ACCESSORY_2872	JOB_NOVICE,{
+	mes "[ACC 2872]";
+	mes "ACCESSORY_C_Black_Dragon_Style2";
+	mes "ID: 2872 | Source: KR";
+	mes "Map: guild_vs4 (62,31)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2872;
+	end;
+}
+
+// KR: ACCESSORY_C_Black_Dragon_Style3
+guild_vs4,46,28,0	script	ACC 2873::MRG_ACCESSORY_2873	JOB_NOVICE,{
+	mes "[ACC 2873]";
+	mes "ACCESSORY_C_Black_Dragon_Style3";
+	mes "ID: 2873 | Source: KR";
+	mes "Map: guild_vs4 (46,28)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_HEADTOP, 2873;
+	end;
+}
+
+// KR: ROBE_C_Tassie_Anchor
+guild_vs4,46,46,0	script	ROBE 321::MRG_ROBE_321	JOB_NOVICE,{
+	mes "[ROBE 321]";
+	mes "ROBE_C_Tassie_Anchor";
+	mes "ID: 321 | Source: KR";
+	mes "Map: guild_vs4 (46,46)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_ROBE, 321;
+	end;
+}
+
+// KR: ROBE_C_Gerero_Spear
+guild_vs4,54,46,0	script	ROBE 322::MRG_ROBE_322	JOB_NOVICE,{
+	mes "[ROBE 322]";
+	mes "ROBE_C_Gerero_Spear";
+	mes "ID: 322 | Source: KR";
+	mes "Map: guild_vs4 (54,46)";
+	close;
+
+OnInit:
+	setunitdata getnpcid(0), UNPC_SEX, 1;
+	setunitdata getnpcid(0), UNPC_HAIRSTYLE, 1;
+	setunitdata getnpcid(0), UNPC_ROBE, 322;
+	end;
+}
+
+guild_vs4,50,48,4	script	Merged Footprints::MRG_FOOTPRINT_MENU	4_M_SAGE_C,{
+	mes "[Merged Footprints]";
+	mes "Choose an added/recovered footprint, then walk.";
+	.@choice = select(.menu$);
+	if (.@choice == .count + 2) close;
+	if (.@choice == .count + 1) { callsub L_Clear; close; }
+	.@index = .@choice - 1;
+	if (.@index < 0 || .@index >= .count) close;
+	.@effect = .effects[.@index];
+	if (@HatGalleryFootprint != .@effect || !has_hateffect(.@effect)) {
+		callsub L_Clear;
+		if (!has_hateffect(.@effect)) { hateffect .@effect, true; @HatGalleryFootprintAdded = 1; }
+		@HatGalleryFootprint = .@effect;
+	}
+	mes .names$[.@index];
+	mes "ID: " + .@effect;
+	close;
+
+L_Clear:
+	if (@HatGalleryFootprint > 0 && @HatGalleryFootprintAdded) {
+		if (has_hateffect(@HatGalleryFootprint)) hateffect @HatGalleryFootprint, false;
+		recalculatestat;
+	}
+	@HatGalleryFootprint = 0;
+	@HatGalleryFootprintAdded = 0;
+	return;
+
+OnInit:
+	setarray .effects[0], FOOTPRINT_EF_BASE, FOOTPRINT_EF_BLOSSOM, FOOTPRINT_EF_BUD, FOOTPRINT_EF_FEATHER, FOOTPRINT_EF_FLOWER_GARDEN;
+	setarray .names$[0], "FOOTPRINT_EF_BASE", "FOOTPRINT_EF_BLOSSOM", "FOOTPRINT_EF_BUD", "FOOTPRINT_EF_FEATHER", "FOOTPRINT_EF_flower_garden";
+	.count = getarraysize(.effects);
+	.menu$ = "";
+	for (.@i = 0; .@i < .count; ++.@i) .menu$ += (.@i ? ":" : "") + .names$[.@i];
+	.menu$ += ":Stop preview:Cancel";
+	end;
+}
+
+guild_vs4,50,52,4	script	KR JRO Gallery::MRG_GALLERY_GUIDE	4_M_SAGE_C,{
+	mes "[KR / JRO Gallery]";
+	mes "Verified display: 30 Hats, 19 Accessories, 2 Robes.";
+	mes "Footprint menu: 5 choices at (50,48).";
+	mes "North: Hats | South: Accessories | Center-south: Robes";
+	mes "Missing resources remain listed but are never auto-displayed.";
+	if (select("View missing/pending catalog:Close") == 2) close;
+	for (.@i = 0; .@i < getarraysize(.pending$); ++.@i) {
+		mes .pending$[.@i];
+		if ((.@i + 1) % 6 == 0 && .@i + 1 < getarraysize(.pending$)) next;
+	}
+	close;
+
+OnInit:
+	setarray .pending$[0],
+		"hat 292: HAT_EF_C_Angel_Gift",
+		"hat 293: FOOTPRINT_EF_footprint_fox",
+		"hat 294: FOOTPRINT_EF_footprint_mushroom",
+		"hat 295: HAT_EF_C_Sunset_Shrine",
+		"hat 296: HAT_EF_C_Hill_Shrine",
+		"hat 297: HAT_EF_C_Fairy_Hotair_Balloon",
+		"hat 298: HAT_EF_C_Light_Tower",
+		"hat 299: HAT_EF_C_Jubilee_ClockTower",
+		"hat 300: HAT_EF_C_26_Dano_Dragon_TW",
+		"hat 301: HAT_EF_C_Kiwis_Peak",
+		"hat 302: HAT_EF_C_Liberty_Fort",
+		"hat 303: HAT_EF_C_Peace_Gate",
+		"hat 304: HAT_EF_C_Sandstone_Monolith",
+		"hat 305: HAT_EF_C_Twin_Peaks",
+		"hat 314: HAT_EF_C_S_THANATOS_WING",
+		"hat 315: HAT_EF_C_MSP_Potarl",
+		"accessory 2812: ACCESSORY_Umbala_Utan_Helmet",
+		"accessory 2813: ACCESSORY_Ruin_Tempest",
+		"accessory 2814: ACCESSORY_C_Apprentice_Witch_Hat",
+		"accessory 2815: ACCESSORY_C_Seyren_Hair",
+		"accessory 2816: ACCESSORY_C_Magaleta_Hair",
+		"accessory 2817: ACCESSORY_C_Nursing_Poring",
+		"accessory 2818: ACCESSORY_C_Nymph_Ear",
+		"accessory 2819: ACCESSORY_C_LG_Feather_Hat",
+		"accessory 2820: ACCESSORY_C_Petal_Twin",
+		"accessory 2821: ACCESSORY_C_Petal_Twin_N",
+		"accessory 2822: ACCESSORY_C_Ruck_Keeper",
+		"accessory 2823: ACCESSORY_C_Nine_Tailed_Fox",
+		"accessory 2824: ACCESSORY_C_Naughty_P_Wig",
+		"accessory 2825: ACCESSORY_C_Fox_Ear_Beret",
+		"accessory 2826: ACCESSORY_C_Mask_Of_Fox_YL",
+		"accessory 2827: ACCESSORY_C_Joyful_Taogunka",
+		"accessory 2828: ACCESSORY_C_Cynic_Guard",
+		"accessory 2830: ACCESSORY_Primordial_Weapons",
+		"accessory 2831: ACCESSORY_Two_Side_Wing",
+		"accessory 2832: ACCESSORY_Pride_A_Helm",
+		"accessory 2841: ACCESSORY_C_Spiritual_Eye_Mask",
+		"accessory 2842: ACCESSORY_C_Water_Elem_Dragon",
+		"accessory 2843: ACCESSORY_Holy_Rosario_Silver",
+		"accessory 2844: ACCESSORY_C_Culture_Pod",
+		"accessory 2845: ACCESSORY_C_Tarou_Magical_Hat",
+		"accessory 2846: ACCESSORY_C_Mask_of_Ifrit",
+		"accessory 2847: ACCESSORY_C_Fine_Chada",
+		"accessory 2848: ACCESSORY_C_Vibrant_Jeepney",
+		"accessory 2849: ACCESSORY_C_Swift_Bicycle",
+		"accessory 2850: ACCESSORY_C_Giant_Panda",
+		"accessory 2851: ACCESSORY_C_Moonbow_Long_Hair",
+		"accessory 2853: ACCESSORY_Bandana_IL",
+		"accessory 2854: ACCESSORY_Poporing_SunVisor",
+		"accessory 2855: ACCESSORY_Pulse_Of_Yggdrasil",
+		"accessory 2856: ACCESSORY_Furios_Orb",
+		"accessory 2857: ACCESSORY_Dauntless",
+		"accessory 2866: ACCESSORY_C_Aqua_Marin",
+		"accessory 2867: ACCESSORY_C_Aqua_Marin_N",
+		"accessory 2868: ACCESSORY_C_Angler_Dream",
+		"accessory 2869: ACCESSORY_C_Deepsea_Pearls_Hat",
+		"accessory 2870: ACCESSORY_Magical_Cape",
+		"accessory 2871: ACCESSORY_Fan_In_Mouth_PP",
+		"accessory 2874: ACCESSORY_C_Dana_Rabbit_Hat",
+		"accessory 2875: ACCESSORY_C_Momo_Balloon_Hat",
+		"accessory 2876: ACCESSORY_C_Boss_Ka_Hairpin",
+		"accessory 2877: ACCESSORY_C_70_Chocolate_Hat",
+		"robe 300: ROBE_C_Knights_Sword_Shield",
+		"robe 301: ROBE_C_Doram_Paw_Hammer",
+		"robe 302: ROBE_C_Angel_Gift",
+		"robe 303: ROBE_C_Sakura_Rod_PK",
+		"robe 304: ROBE_C_B_Ninetail_Tail",
+		"robe 305: ROBE_C_Darklord_Aura",
+		"robe 306: ROBE_C_Garmbebe_Bag",
+		"robe 307: ROBE_Magnus_Dominus",
+		"robe 308: ROBE_C_CLB_BS_Bag_B",
+		"robe 309: ROBE_C_CLB_BS_Bag_M",
+		"robe 310: ROBE_C_CLB_BS_Bag_F",
+		"robe 311: ROBE_C_CLB_BS_Bag_GM",
+		"robe 312: ROBE_C_CLB_BS_Bag_GF",
+		"robe 313: ROBE_C_Stylish_Arch_Quiver",
+		"robe 314: ROBE_C_Adventures_Backpack",
+		"robe 315: ROBE_C_Mushroom_Umbrella_RD",
+		"robe 316: ROBE_C_Eddga_Rest",
+		"robe 317: ROBE_C_Accordion_Bag",
+		"robe 318: ROBE_C_Panda_Bamboo",
+		"robe 319: ROBE_C_Star_Glasspen",
+		"robe 320: ROBE_C_Thoughts_Window",
+		"robe 323: ROBE_C_S_Thanatos_Wing",
+		"robe 324: ROBE_C_Tuna_Fishing",
+		"robe 325: ROBE_C_2026RosFesta_1st",
+		"robe 326: ROBE_C_2026RosFesta_2nd",
+		"robe 327: ROBE_C_2026RosFesta_3rd",
+		"robe 328: ROBE_C_2026RosFesta_4th",
+		"accessory 1585: ACCESSORY_C_Cat_Ears_Cape_Red",
+		"accessory 1862: ACCESSORY_C_Rudolf_Hairband",
+		"hat 33: HAT_EF_STRANGELIGHTS",
+		"hat 47: HAT_EF_BAKURETSU_HADOU",
+		"hat 52: HAT_EF_RETURN_TW_1ST_HAT",
+		"hat 55: HAT_EF_FSTONE",
+		"hat 82: HAT_EF_SUBJECT_AURA_GOLD",
+		"hat 83: HAT_EF_SUBJECT_AURA_WHITE",
+		"hat 84: HAT_EF_SUBJECT_AURA_RED",
+		"hat 121: HAT_EF_WATER_BELOW3",
+		"hat 124: HAT_EF_2019RTC_CELEAURA_TW",
+		"hat 125: HAT_EF_2019RTC1ST_TW",
+		"hat 126: HAT_EF_2019RTC2ST_TW",
+		"hat 127: HAT_EF_2019RTC3ST_TW",
+		"hat 136: HAT_EF_2020RTC_01",
+		"hat 137: HAT_EF_2020RTC_02",
+		"hat 138: HAT_EF_2020RTC_03",
+		"hat 139: HAT_EF_C_2020RTC_IMP_TW",
+		"hat 152: HAT_EF_C_PHIGASIA_SCARF_EXE",
+		"hat 157: HAT_EF_C_2021RTC_HEADSET_TW",
+		"hat 165: HAT_EF_C_2021RTC_HEADSET_1_TW",
+		"hat 166: HAT_EF_C_2021RTC_HEADSET_2_TW",
+		"hat 167: HAT_EF_C_2021RTC_HEADSET_3_TW",
+		"hat 179: HAT_EF_GHOST_FIRE",
+		"hat 189: HAT_EF_2023RTC_S_ROBE1",
+		"hat 190: HAT_EF_2023RTC_S_ROBE2",
+		"hat 191: HAT_EF_2023RTC_S_ROBE3",
+		"hat 192: HAT_EF_C_CONSECRATE_F_AUREOLA",
+		"hat 218: HAT_EF_C_ROS2023_CAPE_1",
+		"hat 219: HAT_EF_BLACK_THUNDER_",
+		"hat 232: HAT_EF_C_ANCIENT_RUNE",
+		"hat 233: HAT_EF_C_DRAGON_GREEN_AURA",
+		"hat 234: HAT_EF_C_DRAGON_RED_AURA",
+		"hat 235: HAT_EF_C_DRAGON_YELLOW_AURA",
+		"hat 255: HAT_EF_C_MGSGPH_POTARL",
+		"hat 256: HAT_EF_C_IGUAZU_FALLS",
+		"hat 275: HAT_EF_C_SPOT_MIKE",
+		"hat 276: HAT_EF_C_SPOT_FLOWER",
+		"hat 278: HAT_EF_GOLDEN_AURA_TW",
+		"hat 283: FOOTPRINT_EF_BASIC",
+		"hat 284: HAT_EF_C_GGH_ANNIVERSARY";
+	end;
+}

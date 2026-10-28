@@ -10242,6 +10242,34 @@
 	export_constant(HAT_EF_C_JAOW_PIRUN);
 	export_constant(FOOTPRINT_EF_FLOWER_GARDEN);
 	export_constant(HAT_EF_C_ANGEL_GIFT);
+	export_constant(FOOTPRINT_EF_FOOTPRINT_FOX);
+	export_constant(FOOTPRINT_EF_FOOTPRINT_MUSHROOM);
+	export_constant(HAT_EF_C_SUNSET_SHRINE);
+	export_constant(HAT_EF_C_HILL_SHRINE);
+	export_constant(HAT_EF_C_FAIRY_HOTAIR_BALLOON);
+	export_constant(HAT_EF_C_LIGHT_TOWER);
+	export_constant(HAT_EF_C_JUBILEE_CLOCKTOWER);
+	export_constant(HAT_EF_C_26_DANO_DRAGON_TW);
+	export_constant(HAT_EF_C_KIWIS_PEAK);
+	export_constant(HAT_EF_C_LIBERTY_FORT);
+	export_constant(HAT_EF_C_PEACE_GATE);
+	export_constant(HAT_EF_C_SANDSTONE_MONOLITH);
+	export_constant(HAT_EF_C_TWIN_PEAKS);
+	export_constant(HAT_EF_C_QUALIFIER26_1ST);
+	export_constant(HAT_EF_C_QUALIFIER26_2ND);
+	export_constant(HAT_EF_C_QUALIFIER26_3RD);
+	export_constant(HAT_EF_C_THOUGHTS_WINDOW);
+	export_constant(HAT_EF_C_BLACK_THUNDER_BL);
+	export_constant(HAT_EF_C_BLACK_THUNDER_AW);
+	export_constant(HAT_EF_SNS_DEVIRUCHI);
+	export_constant(HAT_EF_SNS_PORING);
+	export_constant(HAT_EF_C_S_THANATOS_WING);
+	export_constant(HAT_EF_C_MSP_POTARL);
+	export_constant(HAT_EF_ROS_PURPLE_BLACK);
+	export_constant(HAT_EF_ROS_GOLD);
+	export_constant(HAT_EF_ROS_RED);
+	export_constant(HAT_EF_ROS_GREEN);
+	export_constant(HAT_EF_ROS_RGB);
 
 	/* pet catch */
 	export_constant(PET_CATCH_UNIVERSAL_NO_BOSS);
