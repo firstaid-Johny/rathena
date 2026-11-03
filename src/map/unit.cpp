@@ -2561,6 +2561,8 @@ int32 unit_skilluse_id2(block_list *src, int32 target_id, uint16 skill_id, uint1
 
 	if( casttime > 0 ) {
 		ud->skilltimer = add_timer( tick+casttime, skill_castend_id, src->id, 0 );
+		if (sd != nullptr)
+			pc_costume_cast_effect_begin(*sd, casttime);
 
 		if( sd && (pc_checkskill(sd,SA_FREECAST) > 0 || skill_id == LG_EXEEDBREAK) )
 			status_calc_bl(sd, { SCB_SPEED, SCB_ASPD });
@@ -2759,6 +2761,8 @@ int32 unit_skilluse_pos2( block_list *src, int16 skill_x, int16 skill_y, uint16 
 
 	if( casttime > 0 ) {
 		ud->skilltimer = add_timer( tick+casttime, skill_castend_pos, src->id, 0 );
+		if (sd != nullptr)
+			pc_costume_cast_effect_begin(*sd, casttime);
 
 		if( (sd && pc_checkskill(sd,SA_FREECAST) > 0) || skill_id == LG_EXEEDBREAK)
 			status_calc_bl(sd, { SCB_SPEED, SCB_ASPD });
@@ -3444,6 +3448,8 @@ int32 unit_skillcastcancel(block_list *bl, char type)
 		ShowError("delete timer error : skill_id : %d\n",ret);
 
 	ud->skilltimer = INVALID_TIMER;
+	if (sd != nullptr)
+		pc_costume_cast_effect_end(*sd);
 
 	if( sd && (pc_checkskill(sd,SA_FREECAST) > 0 || skill_id == LG_EXEEDBREAK) )
 		status_calc_bl(sd, { SCB_SPEED, SCB_ASPD });
@@ -3863,6 +3869,7 @@ void unit_refresh( const block_list* bl, bool walking ) {
  */
 void unit_remove_map_pc(map_session_data *sd, clr_type clrtype)
 {
+	pc_costume_cast_effect_end(*sd);
 	pc_goldpc_pause(*sd);
 	unit_remove_map(sd,clrtype);
 

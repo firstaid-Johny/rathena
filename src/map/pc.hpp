@@ -385,6 +385,9 @@ struct s_qi_display {
 class map_session_data : public block_list {
 public:
 	struct unit_data ud;
+	int32 costume_cast_effect = -1; // transient, never saved to SQL
+	uint16 costume_cast_hat_effect = 0; // transient cast-only native STR
+	int32 costume_cast_effect_timer = INVALID_TIMER; // owns the existing skill timer
 	struct view_data vd;
 	struct status_data base_status, battle_status;
 	status_change sc;
@@ -1603,6 +1606,8 @@ void pc_setmadogear(map_session_data* sd, bool flag, e_mado_type type = MADO_ROB
 void pc_changelook(map_session_data *,int32,int32);
 void pc_equiplookall(map_session_data *sd);
 void pc_set_costume_view(map_session_data *sd);
+void pc_costume_cast_effect_begin(map_session_data& sd, int32 casttime);
+void pc_costume_cast_effect_end(map_session_data& sd);
 
 int64 pc_readparam( const map_session_data* sd, int64 type );
 bool pc_setparam(map_session_data *sd, int64 type, int64 val);

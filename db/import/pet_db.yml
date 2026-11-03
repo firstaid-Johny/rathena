@@ -45,6 +45,7 @@
 #   SupportScript            Bonus script to execute when pet_status_support is enabled. (Default: null)
 #   Evolution:               Pet evolution settings. (Optional) (Default: null)
 #     - Target               Mob this pet can evolve to.
+#       Zeny                  Evolution Zeny fee. (Default: 0)
 #       ItemRequirements:      Item requirements for evolving this pet.
 #         - Item               Self-explanatory
 #           Amount
@@ -54,7 +55,7 @@ Header:
   Type: PET_DB
   Version: 1
 
-#Body:
+Body:
 #  - Mob: PORING
 #    AttackRate: 350
 #    RetaliateRate: 400
@@ -484,3 +485,712 @@ Header:
 #    AttackRate: 300
 #    RetaliateRate: 300
 #    ChangeTargetRate: 800
+
+  # Pet Evo.xlsx: 27 confirmed evolution pairs; native Pet Evolution.
+  - Mob: PORING
+    Evolution:
+    - Target: MASTERING
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: MASTERING
+    EggItem: Mastering_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bLuk,3;
+      bonus bCritical,3;
+  - Mob: DROPS
+    Evolution:
+    - Target: DR_EGGRING
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: DR_EGGRING
+    EggItem: Eggring_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bHit,5;
+      bonus bBaseAtk,5;
+  - Mob: POPORING
+    Evolution:
+    - Target: ALPHONSE_JR
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 5
+    IntimacyFed: 30
+    CaptureRate: 0
+    Mob: ALPHONSE_JR
+    EggItem: Evo_ALPHONSE_JR_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bLuk,3;
+      bonus2 bSubEle,Ele_Poison,15;
+  - Mob: LUNATIC
+    Evolution:
+    - Target: ECLIPSE
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 4
+    IntimacyFed: 40
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: ECLIPSE
+    EggItem: Evo_ECLIPSE_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bCritical,3;
+      bonus bBaseAtk,3;
+  - Mob: PICKY
+    Evolution:
+    - Target: CHIMERA_FILLIA
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 4
+    IntimacyFed: 40
+    CaptureRate: 0
+    Mob: CHIMERA_FILLIA
+    EggItem: Evo_CHIMERA_FILLIA_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bStr,2;
+      bonus bBaseAtk,8;
+  - Mob: CHONCHON
+    Evolution:
+    - Target: DRAGON_FLY
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 6
+    IntimacyFed: 30
+    CaptureRate: 0
+    Mob: DRAGON_FLY
+    EggItem: Evo_DRAGON_FLY_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bAgi,2;
+      bonus bFlee,3;
+  - Mob: STEEL_CHONCHON
+    Evolution:
+    - Target: DRAGON_TAIL
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 5
+    IntimacyFed: 20
+    CaptureRate: 0
+    Mob: DRAGON_TAIL
+    EggItem: Evo_DRAGON_TAIL_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bFlee,9;
+  - Mob: HUNTER_FLY
+    Evolution:
+    - Target: BLOOD_BUTTERFLY
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 5
+    IntimacyFed: 10
+    CaptureRate: 0
+    Mob: BLOOD_BUTTERFLY
+    EggItem: Evo_BLOOD_BUTTERFLY_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bFlee2,2;
+      bonus bHit,3;
+  - Mob: SAVAGE_BABE
+    Evolution:
+    - Target: GOLDEN_SAVAGE
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 7
+    IntimacyFed: 40
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: GOLDEN_SAVAGE
+    EggItem: Evo_GOLDEN_SAVAGE_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bVit,2;
+      bonus bMaxHP,100;
+  - Mob: DESERT_WOLF_B
+    Evolution:
+    - Target: DESERT_WOLF
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: DESERT_WOLF
+    EggItem: Desert_Wolf_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bInt,2;
+      bonus bMaxSP,50;
+  - Mob: ROCKER
+    Evolution:
+    - Target: METALLER
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: METALLER
+    EggItem: Metaller_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bDex,1;
+      bonus bHit,3;
+  - Mob: SPORE
+    Evolution:
+    - Target: MANDRAGORA
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 3
+    IntimacyFed: 30
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: MANDRAGORA
+    EggItem: Evo_MANDRAGORA_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bHit,10;
+  - Mob: POISON_SPORE
+    Evolution:
+    - Target: GARDEN_KEEPER
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 3
+    IntimacyFed: 20
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: GARDEN_KEEPER
+    EggItem: Evo_GARDEN_KEEPER_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bStr,2;
+      bonus bInt,2;
+  - Mob: PECOPECO
+    Evolution:
+    - Target: GRAND_PECO
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: GRAND_PECO
+    EggItem: Grand_Peco_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bMaxHP,200;
+  - Mob: SMOKIE
+    Evolution:
+    - Target: DOMOVOI
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: DOMOVOI
+    EggItem: Brownie_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bAgi,2;
+      bonus bFlee2,1;
+  - Mob: YOYO
+    Evolution:
+    - Target: CHOCO
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: CHOCO
+    EggItem: Choco_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bCritical,5;
+      bonus bLongAtkRate,2;
+  - Mob: ORK_WARRIOR
+    Evolution:
+    - Target: HIGH_ORC
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: HIGH_ORC
+    EggItem: High_Orc_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bBaseAtk,15;
+  - Mob: MUNAK
+    Evolution:
+    - Target: EVIL_DRUID
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 3
+    IntimacyFed: 20
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: EVIL_DRUID
+    EggItem: Evo_EVIL_DRUID_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bInt,2;
+      bonus bMatk,5;
+  - Mob: DOKEBI
+    # Pre-RE: physical damage rate replaces unsupported bAtkRate.
+    Script: |
+      .@i = getpetinfo(PETINFO_INTIMATE);
+      if( .@i >= PET_INTIMATE_LOYAL ){
+        bonus bMatkRate,1;
+        bonus2 bAddClass,Class_All,-1;
+      }
+    Evolution:
+    - Target: AM_MUT
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: AM_MUT
+    EggItem: Ammut_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bMatkRate,4;
+  - Mob: SOHEE
+    Evolution:
+    - Target: SOHEON
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 3
+    IntimacyFed: 10
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: SOHEON
+    EggItem: Evo_SOHEON_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bStr,2;
+      bonus bDex,2;
+  - Mob: ISIS
+    # Pre-RE: keep the original value and Loyal condition.
+    Script: |
+      .@i = getpetinfo(PETINFO_INTIMATE);
+      if( .@i >= PET_INTIMATE_LOYAL ){
+        bonus bMatkRate,-1;
+        bonus2 bAddClass,Class_All,1;
+      }
+    Evolution:
+    - Target: SPIRIT_I_WATER_SL
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 3
+    IntimacyFed: 10
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: SPIRIT_I_WATER_SL
+    EggItem: Evo_SPIRIT_I_WATER_SL_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus2 bAddClass,Class_All,4;
+  - Mob: PETIT
+    Evolution:
+    - Target: DELETER_
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 4
+    IntimacyFed: 20
+    CaptureRate: 800
+    SpecialPerformance: false
+    Mob: DELETER_
+    EggItem: Red_Deleter_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bAgi,2;
+      bonus bAspdRate,2;
+  - Mob: DEVIRUCHI
+    # Pre-RE: keep the other bonuses and penalties unchanged.
+    Script: |
+      .@i = getpetinfo(PETINFO_INTIMATE);
+      if( .@i >= PET_INTIMATE_LOYAL ){
+        bonus bMatkRate,1;
+        bonus2 bAddClass,Class_All,1;
+        bonus bMaxHPrate,-3;
+        bonus bMaxSPrate,-3;
+      }
+    Evolution:
+    - Target: DIABOLIC
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    IntimacyFed: 10
+    CaptureRate: 800
+    SpecialPerformance: false
+    Mob: DIABOLIC
+    EggItem: Diabolic_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus2 bAddClass,Class_All,2;
+      bonus bMatkRate,2;
+  - Mob: BAPHOMET_
+    Evolution:
+    - Target: EP16_2_H_HUNTER_EV
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    IntimacyFed: 10
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: EP16_2_H_HUNTER_EV
+    EggItem: Evo_EP16_2_H_HUNTER_EV_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bCritAtkRate,5;
+  - Mob: BON_GUN
+    Evolution:
+    - Target: HYEGUN
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: HYEGUN
+    EggItem: Hyegun_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus bVit,2;
+      bonus bInt,2;
+  - Mob: ZHERLTHSH
+    Evolution:
+    - Target: BLUEMOON_LOLI_RURI
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 7
+    IntimacyFed: 10
+    CaptureRate: 0
+    SpecialPerformance: false
+    Mob: BLUEMOON_LOLI_RURI
+    EggItem: Evo_BLUEMOON_LOLI_RURI_Egg
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus2 bAddRace,RC_DemiHuman,3;
+      bonus2 bAddRace,RC_Player_Human,3;
+  - Mob: ALICE
+    Evolution:
+    - Target: ALIZA
+      Zeny: 500000
+      ItemRequirements:
+      - Item: Elunium
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Cashcoin
+        Amount: 100
+      - Item: High_Petfood_Potion
+        Amount: 10
+  - Fullness: 2
+    HungryDelay: 120
+    IntimacyFed: 15
+    CaptureRate: 0
+    SpecialPerformance: false
+    AllowAutoFeed: true
+    Mob: ALIZA
+    EggItem: Aliza_EGG
+    FoodItem: High_Petfood_Potion
+    Script: |
+      bonus2 bDropAddRace,RC_All,3;
+      bonus2 bExpAddRace,RC_All,3;
+      bonus2 bSubRace,RC_DemiHuman,2;
+      bonus2 bSubRace,RC_Player_Human,2;

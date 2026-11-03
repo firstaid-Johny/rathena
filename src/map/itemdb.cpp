@@ -25,6 +25,7 @@
 #include "log.hpp"
 #include "mob.hpp"
 #include "pc.hpp"
+#include "script.hpp"
 #include "status.hpp"
 
 using namespace rathena;
@@ -603,6 +604,88 @@ uint64 ItemDatabase::parseBodyNode(const ryml::NodeRef& node) {
 	} else {
 		if (!exists)
 			item->look = 0;
+	}
+
+	if (this->nodeExists(node, "CostumeWeaponView")) {
+		const auto& viewNode = node["CostumeWeaponView"];
+		if (item->type != IT_SHADOWGEAR || item->equip != EQP_SHADOW_WEAPON) {
+			this->invalidWarning(viewNode, "CostumeWeaponView requires a Shadowgear item in Shadow_Weapon.\n");
+			return 0;
+		}
+		if (this->nodeExists(viewNode, "Default") && !this->asUInt16(viewNode, "Default", item->costume_weapon_default_view))
+			return 0;
+		const char* keys[] = { "Sword", "TwoHandSword" };
+		for (size_t i = 0; i < 2; ++i) {
+			if (this->nodeExists(viewNode, keys[i]) && !this->asUInt16(viewNode, keys[i], item->costume_weapon_view[i]))
+				return 0;
+		}
+	}
+
+	if (this->nodeExists(node, "CostumeWeaponJobs")) {
+		const auto& jobsNode = node["CostumeWeaponJobs"];
+		if (item->type != IT_SHADOWGEAR || item->equip != EQP_SHADOW_WEAPON) {
+			this->invalidWarning(jobsNode, "CostumeWeaponJobs requires Shadow_Weapon Shadowgear.\n");
+			return 0;
+		}
+		std::vector<int32> jobs;
+		if (!jobsNode.is_map()) {
+			this->invalidWarning(jobsNode, "CostumeWeaponJobs must be a map of JOB_ constants to true.\n");
+			return 0;
+		}
+		for (const auto& jobNode : jobsNode) {
+			std::string name;
+			int64 job;
+			bool enabled;
+			c4::from_chars(jobNode.key(), &name);
+			if (name.compare(0, 4, "JOB_") != 0 ||
+				!script_get_constant(name.c_str(), &job) || job < 0 || job > INT32_MAX) {
+				this->invalidWarning(jobsNode, "CostumeWeaponJobs requires valid JOB_ constants.\n");
+				return 0;
+			}
+			if (!this->asBool(jobsNode, name, enabled))
+				return 0;
+			if (!enabled)
+				continue;
+			if (std::find(jobs.begin(), jobs.end(), static_cast<int32>(job)) == jobs.end())
+				jobs.push_back(static_cast<int32>(job));
+		}
+		if (jobs.empty()) {
+			this->invalidWarning(jobsNode, "CostumeWeaponJobs must contain at least one rendered job.\n");
+			return 0;
+		}
+		item->costume_weapon_jobs = std::move(jobs);
+	}
+
+	if (this->nodeExists(node, "CostumeWeaponCastEffect")) {
+		if (item->type != IT_SHADOWGEAR || item->equip != EQP_SHADOW_WEAPON) {
+			this->invalidWarning(node["CostumeWeaponCastEffect"], "CostumeWeaponCastEffect requires Shadow_Weapon Shadowgear.\n");
+			return 0;
+		}
+		std::string effect_name;
+		int64 effect;
+		if (!this->asString(node, "CostumeWeaponCastEffect", effect_name))
+			return 0;
+		if (effect_name.compare(0, 3, "EF_") != 0 || !script_get_constant(effect_name.c_str(), &effect) || effect < EF_NONE || effect >= EF_MAX) {
+			this->invalidWarning(node["CostumeWeaponCastEffect"], "Invalid effect %s; use an EF_ constant or EF_NONE.\n", effect_name.c_str());
+			return 0;
+		}
+		item->costume_weapon_cast_effect = static_cast<int32>(effect);
+	}
+
+	if (this->nodeExists(node, "CostumeWeaponCastHatEffect")) {
+		if (item->type != IT_SHADOWGEAR || item->equip != EQP_SHADOW_WEAPON) {
+			this->invalidWarning(node["CostumeWeaponCastHatEffect"], "CostumeWeaponCastHatEffect requires Shadow_Weapon Shadowgear.\n");
+			return 0;
+		}
+		std::string name;
+		int64 effect;
+		if (!this->asString(node, "CostumeWeaponCastHatEffect", name))
+			return 0;
+		if (name.compare(0, 7, "HAT_EF_") != 0 || !script_get_constant(name.c_str(), &effect) || effect <= HAT_EF_MIN || effect >= HAT_EF_MAX) {
+			this->invalidWarning(node["CostumeWeaponCastHatEffect"], "Invalid cast HAT_EF_ constant %s.\n", name.c_str());
+			return 0;
+		}
+		item->costume_weapon_cast_hat_effect = static_cast<uint16>(effect);
 	}
 
 	if (this->nodeExists(node, "AliasName")) {

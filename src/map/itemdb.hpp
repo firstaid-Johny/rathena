@@ -3479,6 +3479,12 @@ struct item_data
 	uint16 weapon_level;
 	uint16 armor_level;
 	t_itemid view_id;
+	// Cosmetic weapon IDs for Sword / 2hSword; zero keeps the real weapon view.
+	uint16 costume_weapon_view[2] = {};
+	uint16 costume_weapon_default_view = 0; // Cosmetic type, independent of the equipped weapon.
+	std::vector<int32> costume_weapon_jobs; // Rendered JOB_ IDs with installed SPR/ACT assets.
+	int32 costume_weapon_cast_effect = -1; // EF_NONE; optional cast visual for this skin
+	uint16 costume_weapon_cast_hat_effect = 0; // Custom native STR, enabled only during a cast.
 	uint16 elvmax; ///< Maximum level for this item
 #ifdef RENEWAL
 	uint32 matk;

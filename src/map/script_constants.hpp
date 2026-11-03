@@ -10270,6 +10270,7 @@
 	export_constant(HAT_EF_ROS_RED);
 	export_constant(HAT_EF_ROS_GREEN);
 	export_constant(HAT_EF_ROS_RGB);
+	export_constant(HAT_EF_ASTRAL_CRYSTAL_CAST);
 
 	/* pet catch */
 	export_constant(PET_CATCH_UNIVERSAL_NO_BOSS);

@@ -48,6 +48,10 @@
 #   Refineable              If the item can be refined. (Default: false)
 #   Gradable                If the item can be graded. (Default: false)
 #   View                    View sprite of an item. (Default: 0)
+#   CostumeWeaponCastEffect Native EF_ visual during timed casts. (Default: EF_NONE)
+#   CostumeWeaponView       Optional Shadow_Weapon cosmetic; see doc/knight_costume_weapon.txt.
+#     Sword                 Client rendering Item ID for one-handed swords. (Default: 0)
+#     TwoHandSword          Client rendering Item ID for two-handed swords. (Default: 0)
 #   AliasName               Another item's AegisName that will be sent to the client instead of this item's AegisName. (Default: null)
 #   Flags:                  Item flags. (Default: null)
 #     BuyingStore           If the item is available for Buyingstores. (Default: false)
@@ -806,3 +810,298 @@ Body:
     Weight: 10
     Script: |
       bonus bAspdRate,3;
+
+  # Native Knight costume weapon test. View IDs are defined in the Client weapon table.
+  - Id: 190100
+    AegisName: C_Frontier_Dragon_Weapon
+    Name: Costume Frontier Dragon Sword
+    Type: Shadowgear
+    Jobs:
+      Knight: true
+    Classes:
+      Normal: true
+    Locations:
+      Shadow_Weapon: true
+    # Cosmetic only: real weapon attack, element and skills remain unchanged.
+    CostumeWeaponView:
+      Sword: 65000
+      TwoHandSword: 65001
+    # Additional blue casting light; starts only for a timed cast, cleared on end/cancel.
+    CostumeWeaponCastEffect: EF_BLUECASTING
+
+  # Greedscythe weapon skin. Native Client assets support Knight male/female and Peco.
+  - Id: 190101
+    AegisName: C_Greedscythe_Weapon
+    Name: Costume Greedscythe
+    Type: Shadowgear
+    Jobs:
+      Knight: true
+    Classes:
+      Normal: true
+    Locations:
+      Shadow_Weapon: true
+    CostumeWeaponView:
+      Sword: 65002
+      TwoHandSword: 65003
+
+  # Class 1 weapon skins: explicit rendered jobs prevent missing resources.
+  - Id: 190102
+    AegisName: C_FA_190102
+    Name: Costume Astral Crystal Staff
+    Type: Shadowgear
+    Jobs:
+      Mage: true
+      Acolyte: true
+    Classes:
+      Normal: true
+    Locations:
+      Shadow_Weapon: true
+    CostumeWeaponView:
+      Default: 65100
+    CostumeWeaponJobs:
+      JOB_MAGE: true
+      JOB_ACOLYTE: true
+    CostumeWeaponCastHatEffect: HAT_EF_ASTRAL_CRYSTAL_CAST
+
+  - Id: 190103
+    AegisName: C_FA_190103
+    Name: Costume Celestial Wing Bow
+    Type: Shadowgear
+    Jobs:
+      Archer: true
+      Thief: true
+    Classes:
+      Normal: true
+    Locations:
+      Shadow_Weapon: true
+    CostumeWeaponView:
+      Default: 65101
+    CostumeWeaponJobs:
+      JOB_ARCHER: true
+      JOB_THIEF: true
+
+  - Id: 190104
+    AegisName: C_FA_190104
+    Name: Costume Frostthorn Dagger
+    Type: Shadowgear
+    Jobs:
+      Swordman: true
+      Mage: true
+      Archer: true
+      Merchant: true
+      Thief: true
+    Classes:
+      Normal: true
+    Locations:
+      Shadow_Weapon: true
+    CostumeWeaponView:
+      Default: 65102
+    CostumeWeaponJobs:
+      JOB_SWORDMAN: true
+      JOB_MAGE: true
+      JOB_ARCHER: true
+      JOB_MERCHANT: true
+      JOB_THIEF: true
+
+  - Id: 190105
+    AegisName: C_FA_190105
+    Name: Costume Crimson Eclipse Sword
+    Type: Shadowgear
+    Jobs:
+      Swordman: true
+      Merchant: true
+      Thief: true
+    Classes:
+      Normal: true
+    Locations:
+      Shadow_Weapon: true
+    CostumeWeaponView:
+      Default: 65103
+    CostumeWeaponJobs:
+      JOB_SWORDMAN: true
+      JOB_MERCHANT: true
+      JOB_THIEF: true
+
+  - Id: 190106
+    AegisName: C_FA_190106
+    Name: Costume Storm Eye Axe
+    Type: Shadowgear
+    Jobs:
+      Swordman: true
+      Merchant: true
+    Classes:
+      Normal: true
+    Locations:
+      Shadow_Weapon: true
+    CostumeWeaponView:
+      Default: 65104
+    CostumeWeaponJobs:
+      JOB_SWORDMAN: true
+      JOB_MERCHANT: true
+
+  - Id: 190107
+    AegisName: C_FA_190107
+    Name: Costume Twilight Star Mace
+    Type: Shadowgear
+    Jobs:
+      Swordman: true
+      Acolyte: true
+      Merchant: true
+    Classes:
+      Normal: true
+    Locations:
+      Shadow_Weapon: true
+    CostumeWeaponView:
+      Default: 65105
+    CostumeWeaponJobs:
+      JOB_SWORDMAN: true
+      JOB_ACOLYTE: true
+      JOB_MERCHANT: true
+
+  # Cash items: reserve 60001+; 1 coin = 10 Cash Points.
+  # NoConsume keeps the clicked coin until the amount is entered and rechecked.
+  - Id: 60001
+    AegisName: Cashcoin
+    Name: Cashcoin
+    Type: Cash
+    Flags:
+      NoConsume: true
+    Script: |
+      .@coin = 60001;
+      .@rate = 10;
+      .@available = countitem(.@coin);
+      if (.@available <= 0)
+          end;
+      mes "[Cashcoin]";
+      mes "1 เหรียญ = " + .@rate + " Cash Points";
+      mes "กรอกจำนวนเหรียญที่ต้องการใช้ (0 = ยกเลิก)";
+      input .@amount,0,.@available;
+      if (.@amount <= 0)
+          close;
+      if (countitem(.@coin) < .@amount) {
+          mes "จำนวน Cashcoin ไม่เพียงพอ ไม่มีการหักเหรียญ";
+          close;
+      }
+      .@points = .@amount * .@rate;
+      if (#CASHPOINTS > 2147483647 - .@points) {
+          mes "แต้ม Cash Points จะเกินค่าสูงสุด ไม่มีการหักเหรียญ";
+          close;
+      }
+      // No pause between the final inventory check, deletion and credit.
+      delitem .@coin,.@amount;
+      #CASHPOINTS += .@points;
+      mes "ใช้ Cashcoin " + .@amount + " เหรียญ ได้รับ " + .@points + " Cash Points";
+      mes "แต้มปัจจุบัน: " + #CASHPOINTS;
+      close;
+
+  # Evolved pet eggs: RE definitions where available; custom IDs after the RE egg range.
+  - Id: 9069
+    AegisName: Mastering_Egg
+    Name: Mastering Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9092
+    AegisName: Eggring_Egg
+    Name: Eggring Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9194
+    AegisName: Evo_ALPHONSE_JR_Egg
+    Name: Alphonse Jr Egg
+    Type: Petegg
+  - Id: 9195
+    AegisName: Evo_ECLIPSE_Egg
+    Name: Eclipse Egg
+    Type: Petegg
+  - Id: 9196
+    AegisName: Evo_CHIMERA_FILLIA_Egg
+    Name: Fillia Egg
+    Type: Petegg
+  - Id: 9197
+    AegisName: Evo_DRAGON_FLY_Egg
+    Name: Dragon Fly Egg
+    Type: Petegg
+  - Id: 9198
+    AegisName: Evo_DRAGON_TAIL_Egg
+    Name: Dragon Tail Egg
+    Type: Petegg
+  - Id: 9199
+    AegisName: Evo_BLOOD_BUTTERFLY_Egg
+    Name: Bloody Butterfly Egg
+    Type: Petegg
+  - Id: 9200
+    AegisName: Evo_GOLDEN_SAVAGE_Egg
+    Name: Golden Savage Egg
+    Type: Petegg
+  - Id: 9129
+    AegisName: Desert_Wolf_Egg
+    Name: Desert Wolf Egg
+    Type: PetEgg
+  - Id: 9106
+    AegisName: Metaller_Egg
+    Name: Metaller Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9201
+    AegisName: Evo_MANDRAGORA_Egg
+    Name: Mandragora Egg
+    Type: Petegg
+  - Id: 9202
+    AegisName: Evo_GARDEN_KEEPER_Egg
+    Name: Garden Keeper Egg
+    Type: Petegg
+  - Id: 9071
+    AegisName: Grand_Peco_Egg
+    Name: Grand Peco Peco Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9060
+    AegisName: Brownie_Egg
+    Name: Domovoi Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9091
+    AegisName: Choco_Egg
+    Name: Choco Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9087
+    AegisName: High_Orc_Egg
+    Name: High Orc Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9203
+    AegisName: Evo_EVIL_DRUID_Egg
+    Name: Evil Druid Egg
+    Type: Petegg
+  - Id: 9089
+    AegisName: Ammut_Egg
+    Name: Am Mut Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9204
+    AegisName: Evo_SOHEON_Egg
+    Name: Soheon Egg
+    Type: Petegg
+  - Id: 9205
+    AegisName: Evo_SPIRIT_I_WATER_SL_Egg
+    Name: Cold Water Spirit Egg
+    Type: Petegg
+  - Id: 9206
+    AegisName: Evo_EP16_2_H_HUNTER_EV_Egg
+    Name: Heart Hunter Ebel Egg
+    Type: Petegg
+  - Id: 9093
+    AegisName: Hyegun_Egg
+    Name: Hyegun Egg
+    Type: Petegg
+    Buy: 20
+  - Id: 9207
+    AegisName: Evo_BLUEMOON_LOLI_RURI_Egg
+    Name: Blue Moon Loli Ruri Egg
+    Type: Petegg
+  - Id: 9120
+    AegisName: Aliza_EGG
+    Name: Aliza Egg
+    Type: Petegg
+    Buy: 20

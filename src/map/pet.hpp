@@ -22,6 +22,7 @@
 
 struct s_pet_evo_data {
 	uint16 target_mob_id;
+	uint32 zeny = 0; ///< Fee paid only after all evolution preconditions pass.
 	std::unordered_map<t_itemid, uint16> requirements;
 };
 

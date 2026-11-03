@@ -3,6 +3,7 @@
 
 #include "pet.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <map>
 #include <string>
@@ -441,6 +442,16 @@ uint64 PetDatabase::parseBodyNode( const ryml::NodeRef& node ){
 			}
 
 			const auto& requirementsNode = evolutionNode["ItemRequirements"];
+			if (this->nodeExists(evolutionNode, "Zeny")) {
+				uint32 zeny;
+				if (!this->asUInt32(evolutionNode, "Zeny", zeny))
+					return 0;
+				if (zeny > MAX_ZENY) {
+					this->invalidWarning(evolutionNode["Zeny"], "Pet evolution Zeny exceeds MAX_ZENY.\n");
+					return 0;
+				}
+				evolution->zeny = zeny;
+			}
 			for( const auto& requirementNode : requirementsNode ){
 				std::string item_name;
 
@@ -2219,11 +2230,15 @@ bool pet_evolution_requirements_check(map_session_data *sd, int16 pet_id) {
 		return false;
 
 	auto pet_db_ptr = sd->pd->get_pet_db();
+	if (pet_db_ptr == nullptr)
+		return false;
 	auto evo_data = pet_db_ptr->evolution_data.find(pet_id);
 
 	if (evo_data == pet_db_ptr->evolution_data.end()) {
 		return false;
 	}
+	if (sd->status.zeny < evo_data->second->zeny)
+		return false;
 
 	for (const auto &requirement : evo_data->second->requirements) {
 		int32 count = 0;
@@ -2269,6 +2284,10 @@ void pet_evolution(map_session_data *sd, int16 pet_id) {
 
 	auto pet_db_ptr = sd->pd->get_pet_db();
 
+	if (pet_db_ptr == nullptr) {
+		clif_pet_evolution_result(sd, e_pet_evolution_result::FAIL_NOTEXIST_CALLPET);
+		return;
+	}
 	if (pet_db_ptr->evolution_data.find(pet_id) == pet_db_ptr->evolution_data.end()) {
 		clif_pet_evolution_result(sd, e_pet_evolution_result::FAIL_NOTEXIST_CALLPET);
 		return;
@@ -2279,12 +2298,30 @@ void pet_evolution(map_session_data *sd, int16 pet_id) {
 		return;
 	}
 
-	for (const auto &requirement : pet_db_ptr->evolution_data[pet_id]->requirements) {
+	// A missing target or egg must never consume evolution materials or Zeny.
+	std::shared_ptr<s_pet_db> new_data = pet_db.find(pet_id);
+	const auto new_egg = new_data != nullptr ? item_db.find(new_data->EggID) : nullptr;
+	if (new_data == nullptr || new_egg == nullptr || new_egg->type != IT_PETEGG) {
+		clif_pet_evolution_result(sd, e_pet_evolution_result::FAIL_NOTEXIST_CALLPET);
+		return;
+	}
+	int32 idx = pet_egg_search(sd, sd->pd->pet.pet_id);
+	if (idx == -1) {
+		clif_pet_evolution_result(sd, e_pet_evolution_result::FAIL_NOTEXIST_CALLPET);
+		return;
+	}
+	const auto& evolution = pet_db_ptr->evolution_data.at(pet_id);
+	// No script/input/timer yield occurs between validation and this debit.
+	if (evolution->zeny != 0 && pc_payzeny(sd, static_cast<int32>(evolution->zeny), LOG_TYPE_OTHER)) {
+		clif_pet_evolution_result(sd, e_pet_evolution_result::FAIL_MATERIAL);
+		return;
+	}
+	for (const auto &requirement : evolution->requirements) {
 		int32 count = requirement.second;
 		for (int32 i = 0; i < MAX_INVENTORY; i++) {
 			item *slot = &sd->inventory.u.items_inventory[i];
-			int32 deduction = min(requirement.second, slot->amount);
 			if (slot->nameid == requirement.first) {
+				const int32 deduction = std::min(count, static_cast<int32>(slot->amount));
 				pc_delitem(sd, i, deduction, 0, 0, LOG_TYPE_OTHER);
 				count -= deduction;
 				if (count == 0)
@@ -2293,19 +2330,6 @@ void pet_evolution(map_session_data *sd, int16 pet_id) {
 		}
 	}
 	
-	std::shared_ptr<s_pet_db> new_data = pet_db.find(pet_id);
-
-	if( new_data == nullptr ){
-		return;
-	}
-
-	int32 idx = pet_egg_search(sd, sd->pd->pet.pet_id);
-
-	if( idx == -1 ){
-		clif_pet_evolution_result(sd, e_pet_evolution_result::FAIL_NOTEXIST_CALLPET);
-		return;
-	}
-
 	// Virtually delete the old egg
 	log_pick_pc(sd, LOG_TYPE_OTHER, -1, &sd->inventory.u.items_inventory[idx]);
 	clif_delitem( *sd, idx, 1, 0 );

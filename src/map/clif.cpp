@@ -21593,7 +21593,9 @@ void clif_hat_effects( const block_list& bl, enum send_target target, const bloc
 		return;
 	}
 
-	if( ud->hatEffects.empty() ){
+	const map_session_data* casting_sd = BL_CAST( BL_PC, &bl );
+	const uint16 casting_effect = casting_sd != nullptr ? casting_sd->costume_cast_hat_effect : 0;
+	if( ud->hatEffects.empty() && casting_effect == 0 ){
 		return;
 	}
 
@@ -21607,6 +21609,12 @@ void clif_hat_effects( const block_list& bl, enum send_target target, const bloc
 	for( size_t i = 0; i < ud->hatEffects.size(); i++ ){
 		p->effects[i] = ud->hatEffects[i];
 
+		p->packetLength += static_cast<decltype(p->packetLength)>( sizeof( p->effects[0] ) );
+	}
+	// A viewer entering range during a cast must also see its temporary STR.
+	// Keep it separate from equipment hatEffects, which status recalculation clears.
+	if( casting_effect != 0 && !util::vector_exists( ud->hatEffects, casting_effect ) ){
+		p->effects[ud->hatEffects.size()] = casting_effect;
 		p->packetLength += static_cast<decltype(p->packetLength)>( sizeof( p->effects[0] ) );
 	}
 

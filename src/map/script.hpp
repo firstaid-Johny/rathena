@@ -2229,6 +2229,7 @@ enum e_hat_effects : int16{
 	HAT_EF_ROS_RED = 352,
 	HAT_EF_ROS_GREEN = 353,
 	HAT_EF_ROS_RGB = 354,
+	HAT_EF_ASTRAL_CRYSTAL_CAST = 355,
 
 	HAT_EF_MAX
 };

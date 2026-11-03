@@ -149,3 +149,15 @@ Thumbs.db
 
 # generated files
 generated
+
+# Local utilities and weapon costume documentation
+/utilities/
+/doc/class1_weapon_skins.txt
+/doc/greedscythe_knight.txt
+/doc/knight_costume_weapon.txt
+/doc/weapon_skin_fx_lub.txt
+/doc/weapon_skin_reference_audit.txt
+
+# Local Hat Effect documentation
+/doc/hat_effect_*
+/doc/ros_spirit_colors.txt

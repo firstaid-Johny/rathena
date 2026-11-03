@@ -45,6 +45,7 @@
 #   SupportScript            Bonus script to execute when pet_status_support is enabled. (Default: null)
 #   Evolution:               Pet evolution settings. (Optional) (Default: null)
 #     - Target               Mob this pet can evolve to.
+#       Zeny                 Evolution Zeny fee. (Default: 0)
 #       ItemRequirements:      Item requirements for evolving this pet.
 #         - Item               Self-explanatory
 #           Amount

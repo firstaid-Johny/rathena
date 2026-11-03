@@ -4871,6 +4871,8 @@ TIMER_FUNC(skill_castend_id){
 
 	sd = BL_CAST(BL_PC,  src);
 	md = BL_CAST(BL_MOB, src);
+	if (sd != nullptr && tid != INVALID_TIMER && sd->costume_cast_effect_timer == tid)
+		pc_costume_cast_effect_end(*sd);
 	status_change *sc = status_get_sc(src);
 
 	if( src->prev == nullptr ) {
@@ -5253,6 +5255,8 @@ TIMER_FUNC(skill_castend_pos){
 
 	sd = BL_CAST(BL_PC , src);
 	md = BL_CAST(BL_MOB, src);
+	if (sd != nullptr && tid != INVALID_TIMER && sd->costume_cast_effect_timer == tid)
+		pc_costume_cast_effect_end(*sd);
 
 	if( src->prev == nullptr ) {
 		ud->skilltimer = INVALID_TIMER;

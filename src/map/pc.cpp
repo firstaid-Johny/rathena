@@ -651,11 +651,87 @@ void PenaltyDatabase::loadingFinished(){
 
 PenaltyDatabase penalty_db;
 
+// Legacy skins cover Knight/Peco. New skins explicitly list rendered jobs with assets.
+// Keep this visual override separate from status.weapon and battle calculations.
+static int32 pc_costume_weapon_view(const map_session_data& sd) {
+	if (sd.status.disable_showcostumes || map_getmapflag(sd.m, MF_NOCOSTUME))
+		return 0;
+	const int16 weapon_index = sd.equip_index[EQI_HAND_R];
+	const int16 costume_index = sd.equip_index[EQI_SHADOW_WEAPON];
+	if (weapon_index < 0 || costume_index < 0)
+		return 0;
+	const item_data* weapon = sd.inventory_data[weapon_index];
+	const item_data* costume = sd.inventory_data[costume_index];
+	if (weapon == nullptr || weapon->type != IT_WEAPON || costume == nullptr || costume->type != IT_SHADOWGEAR)
+		return 0;
+	if (costume->equip != EQP_SHADOW_WEAPON)
+		return 0;
+	const int32 rendered_job = sd.vd.look[LOOK_BASE];
+	if (costume->costume_weapon_jobs.empty()) {
+		if (rendered_job != JOB_KNIGHT && rendered_job != JOB_KNIGHT2)
+			return 0;
+	} else if (std::find(costume->costume_weapon_jobs.begin(), costume->costume_weapon_jobs.end(), rendered_job) == costume->costume_weapon_jobs.end()) {
+		return 0; // Missing class artwork: retain the ordinary weapon, never request missing files.
+	}
+	if (costume->costume_weapon_default_view != 0)
+		return costume->costume_weapon_default_view;
+	if (weapon->subtype == W_1HSWORD)
+		return costume->costume_weapon_view[0];
+	if (weapon->subtype == W_2HSWORD)
+		return costume->costume_weapon_view[1];
+	return 0;
+}
+
+static int32 pc_costume_weapon_cast_effect_id(const map_session_data& sd) {
+	if ((sd.sc.option & OPTION_COSTUME) || pc_costume_weapon_view(sd) == 0)
+		return EF_NONE;
+	return sd.inventory_data[sd.equip_index[EQI_SHADOW_WEAPON]]->costume_weapon_cast_effect;
+}
+
+static uint16 pc_costume_weapon_cast_hat_effect_id(const map_session_data& sd) {
+	if ((sd.sc.option & OPTION_COSTUME) || pc_costume_weapon_view(sd) == 0)
+		return 0;
+	return sd.inventory_data[sd.equip_index[EQI_SHADOW_WEAPON]]->costume_weapon_cast_hat_effect;
+}
+
+void pc_costume_cast_effect_end(map_session_data& sd) {
+	const int32 effect = sd.costume_cast_effect;
+	const uint16 hat_effect = sd.costume_cast_hat_effect;
+	sd.costume_cast_effect = EF_NONE;
+	sd.costume_cast_hat_effect = 0;
+	sd.costume_cast_effect_timer = INVALID_TIMER;
+	if (effect != EF_NONE && sd.prev != nullptr)
+		clif_specialeffect_remove(&sd, effect, AREA, &sd);
+	if (hat_effect != 0 && sd.prev != nullptr)
+		clif_hat_effect_single(sd, hat_effect, false);
+}
+
+void pc_costume_cast_effect_begin(map_session_data& sd, int32 casttime) {
+	const int32 effect = pc_costume_weapon_cast_effect_id(sd);
+	const uint16 hat_effect = pc_costume_weapon_cast_hat_effect_id(sd);
+	if (casttime > 0 && sd.ud.skilltimer != INVALID_TIMER && (effect != EF_NONE || hat_effect != 0) &&
+		sd.costume_cast_effect == effect && sd.costume_cast_hat_effect == hat_effect && sd.costume_cast_effect_timer == sd.ud.skilltimer)
+		return; // no duplicate packets for the same cast
+	pc_costume_cast_effect_end(sd);
+	if (casttime <= 0 || sd.ud.skilltimer == INVALID_TIMER || sd.prev == nullptr || (effect == EF_NONE && hat_effect == 0))
+		return;
+	sd.costume_cast_effect = effect;
+	sd.costume_cast_hat_effect = hat_effect;
+	sd.costume_cast_effect_timer = sd.ud.skilltimer;
+	if (effect != EF_NONE)
+		clif_specialeffect(&sd, effect, AREA);
+	if (hat_effect != 0)
+		clif_hat_effect_single(sd, hat_effect, true);
+}
+
 void map_session_data::update_look( _look look ){
 	int32 val = this->vd.look[look];
 
 	switch( look ){
 		case LOOK_WEAPON:
+			if ((this->costume_cast_effect != EF_NONE || this->costume_cast_hat_effect != 0) &&
+				(this->costume_cast_effect != pc_costume_weapon_cast_effect_id(*this) || this->costume_cast_hat_effect != pc_costume_weapon_cast_hat_effect_id(*this)))
+				pc_costume_cast_effect_end(*this);
 			if( this->sc.option&OPTION_COSTUME ){
 				val = 0;
 				break;
@@ -670,6 +746,9 @@ void map_session_data::update_look( _look look ){
 					}else{
 						val = id.nameid;
 					}
+					const int32 costume_view = pc_costume_weapon_view(*this);
+					if (costume_view != 0)
+						val = costume_view;
 				}else{
 					// Nothing equipped
 					val = 0;
@@ -9997,6 +10076,7 @@ void pc_close_npc(map_session_data *sd,int32 flag)
  *------------------------------------------*/
 int32 pc_dead(map_session_data *sd,block_list *src)
 {
+	pc_costume_cast_effect_end(*sd);
 	int32 i=0,k=0;
 	t_tick tick = gettick();
 	struct map_data *mapdata = map_getmapdata(sd->m);
@@ -15739,6 +15819,7 @@ void pc_set_costume_view(map_session_data *sd) {
 	struct item_data *id = nullptr;
 
 	nullpo_retv(sd);
+	const int32 old_weapon_view = sd->vd.look[LOOK_WEAPON];
 
 	head_low = sd->status.head_bottom;
 	head_mid = sd->status.head_mid;
@@ -15804,6 +15885,10 @@ void pc_set_costume_view(map_session_data *sd) {
 		clif_changelook(sd, LOOK_HEAD_TOP, sd->status.head_top);
 	if (robe != sd->status.robe)
 		clif_changelook(sd, LOOK_ROBE, sd->status.robe);
+	// Also refresh after shadow equipment, costume visibility or map rules change.
+	sd->update_look(LOOK_WEAPON);
+	if (old_weapon_view != sd->vd.look[LOOK_WEAPON])
+		clif_changelook(sd, LOOK_WEAPON, sd->vd.look[LOOK_WEAPON]);
 }
 
 std::shared_ptr<s_attendance_period> pc_attendance_period(){
