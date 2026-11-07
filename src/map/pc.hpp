@@ -566,6 +566,8 @@ public:
 	int16 disguise; // [Valaris]
 	std::vector<uint64> party_bonus_last_signature; // Conditions used by the last status calculation.
 	int16 guild_donate_icon = -1; // Last Guild Donate EFST sent to the client.
+    std::map<int16, uint16> refine_effect_icons; // Last refine icon/tier sent; transient, not saved.
+    std::vector<uint16> refine_effect_hat_effects; // Persistent, separately owned native visuals.
 
 	struct weapon_data right_weapon, left_weapon;
 

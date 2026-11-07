@@ -164,6 +164,9 @@ extern RefineRandomOptionDatabase refine_randomopt_db;
 bool status_apply_refine_random_options(const item_data& data, item& target);
 
 struct s_refine_effect_script {
+    int16 icon = -1; // EFST_BLANK: optional native Client buff icon.
+    uint16 refine = 0;
+    uint16 hat_effect = 0; // Owned by the refine system, never executed inside Script.
 	script_code* script = nullptr;
 	~s_refine_effect_script();
 };
@@ -181,6 +184,7 @@ public:
 };
 
 extern RefineEffectDatabase refine_effect_db;
+void status_refine_effect_refresh_icons(map_session_data& sd, bool force = false);
 
 /// Weapon attack modification for size
 struct s_sizefix_db {
@@ -3002,6 +3006,9 @@ enum efst_type : int16{
 	EFST_GUILD_DONATE_3, // 1810
 	EFST_GUILD_DONATE_4, // 1811
 	EFST_GUILD_DONATE_5, // 1812
+    EFST_REFINE_COMBO_8,  // 1813
+    EFST_REFINE_COMBO_9,  // 1814
+    EFST_REFINE_COMBO_10, // 1815
 	EFST_MAX,
 };
 

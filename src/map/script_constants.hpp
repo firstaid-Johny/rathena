@@ -3492,6 +3492,9 @@
 	export_constant(EFST_GUILD_DONATE_3);
 	export_constant(EFST_GUILD_DONATE_4);
 	export_constant(EFST_GUILD_DONATE_5);
+    export_constant(EFST_REFINE_COMBO_8);
+    export_constant(EFST_REFINE_COMBO_9);
+    export_constant(EFST_REFINE_COMBO_10);
 
 
 	/* elements */

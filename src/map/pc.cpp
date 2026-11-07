@@ -7431,7 +7431,7 @@ enum e_setpos pc_setpos(map_session_data* sd, uint16 mapindex, int32 x, int32 y,
 			sd->regen.state.gc = 1;
 	}
 
-	if( sd->status.pet_id > 0 && sd->pd && sd->pd->pet.intimate > 0 )
+	if( sd->status.pet_id > 0 && sd->pd )
 	{
 		sd->pd->m = m;
 		sd->pd->x = sd->pd->ud.to_x = x;
@@ -10144,11 +10144,7 @@ int32 pc_dead(map_session_data *sd,block_list *src)
 	}
 
 	if(sd->status.pet_id > 0 && sd->pd) {
-		pet_data *pd = sd->pd;
-		if( !mapdata->getMapFlag(MF_NOEXPPENALTY) ) {
-			pet_set_intimate(pd, pd->pet.intimate + pd->get_pet_db()->die);
-			clif_send_petdata( sd, *sd->pd, CHANGESTATEPET_INTIMACY );
-		}
+        // Owner death never changes pet intimacy, including on penalty maps.
 		if( sd->pd->target_id ) // Unlock all targets...
 			pet_unlocktarget(sd->pd);
 	}

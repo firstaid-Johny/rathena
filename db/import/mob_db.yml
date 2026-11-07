@@ -4391,7 +4391,7 @@ Body:
     AttackMotion: 672
     ClientAttackMotion: 72
     DamageMotion: 480
-    Ai: 2
+    Ai: '02'
   - Id: 2566
     AegisName: ALPHONSE_JR
     Name: Alphonse Jr
@@ -4419,7 +4419,7 @@ Body:
     AttackMotion: 792
     ClientAttackMotion: 648
     DamageMotion: 432
-    Ai: 4
+    Ai: '04'
   - Id: 20926
     AegisName: CHIMERA_FILLIA
     Name: Fillia
@@ -4451,7 +4451,7 @@ Body:
     AttackMotion: 1800
     ClientAttackMotion: 792
     DamageMotion: 480
-    Ai: 4
+    Ai: '04'
   - Id: 2336
     AegisName: DOMOVOI
     Name: Domovoi
@@ -4611,6 +4611,6 @@ Body:
     AttackMotion: 1020
     ClientAttackMotion: 720
     DamageMotion: 576
-    Ai: 4
+    Ai: '04'
     Modes:
       Detector: true

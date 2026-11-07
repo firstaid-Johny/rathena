@@ -655,16 +655,18 @@ void pet_set_intimate(pet_data *pd, int32 value)
 
 	map_session_data *sd = pd->master;
 
-	int32 index = pet_egg_search( sd, pd->pet.pet_id );
+    if (pd->pet.intimate == PET_INTIMATE_NONE && pd->target_id != 0)
+        pet_unlocktarget(pd);
 
-	if( pd->pet.intimate <= PET_INTIMATE_NONE ){
-		pc_delitem( sd, index, 1, 0, 0, LOG_TYPE_OTHER );
-	}else{
-		// Remove everything except the rename flag
-		sd->inventory.u.items_inventory[index].card[3] &= 1;
-
-		sd->inventory.u.items_inventory[index].card[3] |= pet_get_card3_intimacy( pd->pet.intimate );
-	}
+    // Zero intimacy is still an owned pet. Preserve its egg and rename flag.
+    if (sd != nullptr) {
+        int32 index = pet_egg_search(sd, pd->pet.pet_id);
+        if (index >= 0 && index < MAX_INVENTORY) {
+            sd->inventory.u.items_inventory[index].card[3] &= 1;
+            sd->inventory.u.items_inventory[index].card[3] |= pet_get_card3_intimacy(pd->pet.intimate);
+            sd->inventory.dirty = true;
+        }
+    }
 
 	if (sd)
 		status_calc_pc(sd,SCO_NONE);
@@ -860,9 +862,6 @@ static TIMER_FUNC(pet_hungry){
 
 	pd->pet_hungry_timer = INVALID_TIMER;
 
-	if (pd->pet.intimate <= PET_INTIMATE_NONE)
-		return 1; //You lost the pet already, the rest is irrelevant.
-
 	std::shared_ptr<s_pet_db> pet_db_ptr = pd->get_pet_db();
 
 	if (battle_config.pet_hungry_delay_rate != 100)
@@ -875,7 +874,10 @@ static TIMER_FUNC(pet_hungry){
 	if( pd->pet.hungry < PET_HUNGRY_NONE ) {
 		unit_stop_attack( pd );
 		pd->pet.hungry = PET_HUNGRY_NONE;
-		pet_set_intimate(pd, pd->pet.intimate + pet_db_ptr->hungry_intimacy_dec);
+        // Keep the existing hunger/autofeed timer alive at zero; do not
+        // recalculate player bonuses repeatedly when intimacy cannot fall.
+        if (pd->pet.intimate > PET_INTIMATE_NONE)
+            pet_set_intimate(pd, pd->pet.intimate + pet_db_ptr->hungry_intimacy_dec);
 
 		if( pd->pet.intimate <= PET_INTIMATE_NONE ) {
 			pd->status.speed = pd->get_pet_walk_speed();
@@ -1437,8 +1439,8 @@ int32 pet_menu(map_session_data *sd,int32 menunum)
 	if (sd->pd == nullptr)
 		return 1;
 
-	//You lost the pet already.
-	if(!sd->status.pet_id || sd->pd->pet.intimate <= PET_INTIMATE_NONE || sd->pd->pet.incubate)
+    // An owned zero-intimacy pet can still be fed or returned to its egg.
+	if(!sd->status.pet_id || sd->pd->pet.incubate)
 		return 1;
 
 	switch(menunum) {
@@ -1779,13 +1781,6 @@ static int32 pet_ai_sub_hard(pet_data *pd, map_session_data *sd, t_tick tick)
 	if(pd->ud.walktimer != INVALID_TIMER && pd->ud.walkpath.path_pos <= 2)
 		return 0; // No thinking when you just started to walk.
 
-	if(pd->pet.intimate <= PET_INTIMATE_NONE) {
-		// Pet should just... well, random walk.
-		pet_randomwalk(pd,tick);
-
-		return 0;
-	}
-
 	if (!check_distance_bl(sd, pd, pd->db->range3)) {
 		// Master too far, chase.
 		if(pd->target_id)
@@ -1816,6 +1811,19 @@ static int32 pet_ai_sub_hard(pet_data *pd, map_session_data *sd, t_tick tick)
 		pd->status.speed = pd->get_pet_walk_speed();
 		pd->ud.state.change_walk_target = 1;
 	}
+
+    // Stay with the owner at zero intimacy instead of wandering away.
+    // Combat and looting remain inactive until intimacy is restored.
+    if (pd->pet.intimate <= PET_INTIMATE_NONE) {
+        if (pd->target_id != 0)
+            pet_unlocktarget(pd);
+        if (!check_distance_bl(sd, pd, 3) && pd->ud.walktimer == INVALID_TIMER
+            && DIFF_TICK(tick, pd->ud.canmove_tick) >= 0) {
+            unit_calc_pos(pd, sd->x, sd->y, sd->ud.dir);
+            unit_walktoxy(pd, pd->ud.to_x, pd->ud.to_y, 0);
+        }
+        return 0;
+    }
 
 	if (pd->target_id) {
 		target = map_id2bl(pd->target_id);

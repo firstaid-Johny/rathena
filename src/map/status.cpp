@@ -727,6 +727,29 @@ uint64 RefineEffectDatabase::parseBodyNode(const ryml::NodeRef& node) {
 			return 0;
 		}
 		auto bonus = std::make_shared<s_refine_effect_script>();
+        bonus->refine = refine;
+        if (nodeExists(level, "HatEffect")) {
+            std::string name;
+            int64 effect;
+            if (!asString(level, "HatEffect", name))
+                return 0;
+            if (name.compare(0, 7, "HAT_EF_") != 0 || !script_get_constant(name.c_str(), &effect) || effect <= HAT_EF_MIN || effect >= HAT_EF_MAX) {
+                invalidWarning(level["HatEffect"], "Invalid refine HatEffect %s; use a HAT_EF_ constant.\n", name.c_str());
+                return 0;
+            }
+            bonus->hat_effect = static_cast<uint16>(effect);
+        }
+        if (nodeExists(level, "Icon")) {
+            std::string name;
+            int64 icon;
+            if (!asString(level, "Icon", name))
+                return 0;
+            if (name.compare(0, 5, "EFST_") != 0 || !script_get_constant(name.c_str(), &icon) || icon < EFST_BLANK || icon >= EFST_MAX) {
+                invalidWarning(level["Icon"], "Invalid refine effect Icon %s; use an EFST_ constant.\n", name.c_str());
+                return 0;
+            }
+            bonus->icon = static_cast<int16>(icon);
+        }
 		bonus->script = parse_script(script.c_str(), getCurrentFile().c_str(), getLineNumber(level["Script"]), SCRIPT_IGNORE_EXTERNAL_BRACKETS);
 		if (bonus->script == nullptr)
 			return 0;
@@ -762,6 +785,59 @@ static std::shared_ptr<s_refine_effect_script> status_refine_combo_script(map_se
 	// Exact tier only: never stack or fall back to lower refine scripts.
 	auto level = combo.levels.find(minimum);
 	return level == combo.levels.end() ? nullptr : level->second;
+}
+
+// Send only changed icons. This runs on equipment/status actions, never a timer.
+static void status_refine_effect_sync_icons(map_session_data& sd, const std::map<int16, uint16>& desired, bool force) {
+    if (sd.state.connect_new && !force)
+        return;
+    for (const auto& old : sd.refine_effect_icons) {
+        if (desired.find(old.first) == desired.end())
+            clif_status_change(&sd, old.first, 0, 0, 0, 0, 0);
+    }
+    for (const auto& icon : desired) {
+        auto old = sd.refine_effect_icons.find(icon.first);
+        if (force || old == sd.refine_effect_icons.end() || old->second != icon.second)
+            clif_status_change(&sd, icon.first, 1, INFINITE_TICK, icon.second, 0, 0);
+    }
+    sd.refine_effect_icons = desired;
+}
+
+// Refine visuals have their own ownership: ordinary equipment Script
+// recalculation must not clear/restart a still-active refine Hat Effect.
+static void status_refine_effect_sync_hats(map_session_data& sd, std::vector<uint16> desired, bool force) {
+    if (sd.state.connect_new && !force)
+        return;
+    if (map_getmapflag(sd.m, MF_NOCOSTUME))
+        desired.clear();
+    unit_data* ud = unit_bl2ud(&sd);
+    for (uint16 effect : sd.refine_effect_hat_effects) {
+        if (!util::vector_exists(desired, effect) && sd.costume_cast_hat_effect != effect
+            && (ud == nullptr || !util::vector_exists(ud->hatEffects, static_cast<int16>(effect))))
+            clif_hat_effect_single(sd, effect, false);
+    }
+    for (uint16 effect : desired) {
+        if ((force || !util::vector_exists(sd.refine_effect_hat_effects, effect))
+            && sd.costume_cast_hat_effect != effect
+            && (ud == nullptr || !util::vector_exists(ud->hatEffects, static_cast<int16>(effect))))
+            clif_hat_effect_single(sd, effect, true);
+    }
+    sd.refine_effect_hat_effects = std::move(desired);
+}
+
+void status_refine_effect_refresh_icons(map_session_data& sd, bool force) {
+    std::map<int16, uint16> desired;
+    std::vector<uint16> hats;
+    for (const auto& row : refine_effect_db) {
+        uint32 positions;
+        auto bonus = status_refine_combo_script(sd, *row.second, positions);
+        if (bonus && bonus->icon != EFST_BLANK)
+            desired[bonus->icon] = std::max(desired[bonus->icon], bonus->refine);
+        if (bonus && bonus->hat_effect != 0 && !util::vector_exists(hats, bonus->hat_effect))
+            hats.push_back(bonus->hat_effect);
+    }
+    status_refine_effect_sync_icons(sd, desired, force);
+    status_refine_effect_sync_hats(sd, hats, force);
 }
 
 const std::string SizeFixDatabase::getDefaultLocation() {
@@ -4083,7 +4159,8 @@ int32 status_calc_pc_sub(map_session_data* sd, uint8 opt)
 	if (ud != nullptr && !ud->hatEffects.empty()) {
 		if (!sd->state.connect_new) {
 			for (int16 effectID : ud->hatEffects) {
-				clif_hat_effect_single(*sd, effectID, false);
+                if (!util::vector_exists(sd->refine_effect_hat_effects, static_cast<uint16>(effectID)))
+                    clif_hat_effect_single(*sd, effectID, false);
 			}
 		}
 		ud->hatEffects.clear();
@@ -4416,6 +4493,8 @@ int32 status_calc_pc_sub(map_session_data* sd, uint8 opt)
 
 	// Snapshot entries in ID order so scripts/reloads cannot invalidate iteration.
 	std::map<uint32, std::shared_ptr<s_refine_effect>> refine_combos(refine_effect_db.begin(), refine_effect_db.end());
+    std::map<int16, uint16> refine_icons;
+    std::vector<uint16> refine_hats;
 	for (const auto& row : refine_combos) {
 		uint32 positions;
 		auto bonus = status_refine_combo_script(*sd, *row.second, positions);
@@ -4424,10 +4503,17 @@ int32 status_calc_pc_sub(map_session_data* sd, uint8 opt)
 		current_equip_item_index = -1;
 		current_equip_combo_pos = positions;
 		sd->state.lr_flag = LR_FLAG_NONE;
+        if (bonus->icon != EFST_BLANK)
+            refine_icons[bonus->icon] = std::max(refine_icons[bonus->icon], bonus->refine);
+        if (bonus->hat_effect != 0 && !util::vector_exists(refine_hats, bonus->hat_effect))
+            refine_hats.push_back(bonus->hat_effect);
 		run_script(bonus->script, 0, sd->id, 0);
 		if (!calculating)
 			return 1;
 	}
+
+    status_refine_effect_sync_icons(*sd, refine_icons, false);
+    status_refine_effect_sync_hats(*sd, refine_hats, false);
 
 	// Store equipment script bonuses
 	memcpy(sd->indexed_bonus.param_equip,sd->indexed_bonus.param_bonus,sizeof(sd->indexed_bonus.param_equip));

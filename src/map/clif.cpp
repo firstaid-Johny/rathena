@@ -11234,6 +11234,7 @@ void clif_parse_LoadEndAck(int32 fd,map_session_data *sd)
 #endif
 
 	guild_donate_refresh_icon(*sd, true);
+    status_refine_effect_refresh_icons(*sd, true);
 	sd->state.connect_new = 0;
 	sd->state.changemap = false;
 	clif_vip_status(*sd);
@@ -21595,7 +21596,8 @@ void clif_hat_effects( const block_list& bl, enum send_target target, const bloc
 
 	const map_session_data* casting_sd = BL_CAST( BL_PC, &bl );
 	const uint16 casting_effect = casting_sd != nullptr ? casting_sd->costume_cast_hat_effect : 0;
-	if( ud->hatEffects.empty() && casting_effect == 0 ){
+    const std::vector<uint16>* refine_effects = casting_sd != nullptr ? &casting_sd->refine_effect_hat_effects : nullptr;
+	if( ud->hatEffects.empty() && casting_effect == 0 && (refine_effects == nullptr || refine_effects->empty()) ){
 		return;
 	}
 
@@ -21618,6 +21620,15 @@ void clif_hat_effects( const block_list& bl, enum send_target target, const bloc
 		p->packetLength += static_cast<decltype(p->packetLength)>( sizeof( p->effects[0] ) );
 	}
 
+    if (refine_effects != nullptr) {
+        for (uint16 effect : *refine_effects) {
+            if (effect == casting_effect || util::vector_exists(ud->hatEffects, static_cast<int16>(effect)))
+                continue;
+            size_t count = (p->packetLength - sizeof(*p)) / sizeof(p->effects[0]);
+            p->effects[count] = effect;
+            p->packetLength += static_cast<decltype(p->packetLength)>(sizeof(p->effects[0]));
+        }
+    }
 	clif_send( p, p->packetLength, &tbl, target );
 #endif
 }
@@ -21626,7 +21637,7 @@ void clif_hat_effects( const block_list& bl, enum send_target target, const bloc
 /// 0A3B <Length>.W <AID>.L <Status>.B { <HatEffectId>.W } (ZC_EQUIPMENT_EFFECT)
 void clif_hat_effect_single( const block_list& bl, uint16 effectId, bool enable ){
 #if PACKETVER_MAIN_NUM >= 20150507 || PACKETVER_RE_NUM >= 20150429 || defined(PACKETVER_ZERO)
-	if( map_data* mdata = map_getmapdata( bl.m ); mdata != nullptr && mdata->getMapFlag( MF_NOCOSTUME ) ){
+	if( map_data* mdata = map_getmapdata( bl.m ); enable && mdata != nullptr && mdata->getMapFlag( MF_NOCOSTUME ) ){
 		return;
 	}
 
