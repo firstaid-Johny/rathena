@@ -569,6 +569,13 @@ public:
     std::map<int16, uint16> refine_effect_icons; // Last refine icon/tier sent; transient, not saved.
     std::vector<uint16> refine_effect_hat_effects; // Persistent, separately owned native visuals.
 
+    // Transient crafting authorization. No SQL fields or recurring timer.
+    bool item_craft_transaction = false; // Defer quest/bonus callbacks until a craft commit finishes.
+    uint64 item_craft_token = 0;
+    uint32 item_craft_revision = 0;
+    int16 item_craft_map = -1, item_craft_x = 0, item_craft_y = 0;
+    t_tick item_craft_expire = 0;
+
 	struct weapon_data right_weapon, left_weapon;
 
 	// here start arrays to be globally zeroed at the beginning of status_calc_pc()

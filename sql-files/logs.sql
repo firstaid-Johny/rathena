@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS `cashlog` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `time` datetime NOT NULL,
   `char_id` int(11) NOT NULL DEFAULT '0',
-  `type` enum('T','V','P','M','S','N','D','C','A','E','I','B','$') NOT NULL DEFAULT 'S',
+  `type` enum('T','V','P','M','S','N','D','C','A','E','I','B','$','O') NOT NULL DEFAULT 'S',
   `cash_type` enum('O','K','C') NOT NULL DEFAULT 'O',
   `amount` int(11) NOT NULL DEFAULT '0',
   `map` varchar(11) NOT NULL DEFAULT '',

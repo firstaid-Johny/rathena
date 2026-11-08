@@ -1,0 +1,6 @@
+// Native crafting UI. Edit the next line to relocate the NPC.
+// Recipes and costs: db/import/item_craft.yml.
+prontera,157,179,4	script	Boss Costume Craft	4_M_01,{
+    item_craft;
+    end;
+}

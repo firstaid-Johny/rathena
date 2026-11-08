@@ -6356,7 +6356,8 @@ enum e_additem_result pc_additem(map_session_data *sd,struct item *item,int32 am
 	if (id->type == IT_CHARM && sd->state.active && sd->inventory_data[i] == id)
 		status_calc_pc(sd, SCO_NONE);
 
-	achievement_update_objective(sd, AG_GET_ITEM, 1, id->value_sell);
+	if (!sd->item_craft_transaction)
+		achievement_update_objective(sd, AG_GET_ITEM, 1, id->value_sell);
 	pc_show_questinfo(sd);
 
 	return ADDITEM_SUCCESS;
@@ -6396,7 +6397,7 @@ char pc_delitem(map_session_data *sd,int32 n,int32 amount,int32 type, int16 reas
 		clif_updatestatus(*sd,SP_WEIGHT);
 
 	// Charm bonuses are inventory-based, independent of the equipment recalc flag.
-	if (charm && sd->state.active)
+	if (charm && sd->state.active && !sd->item_craft_transaction)
 		status_calc_pc(sd, SCO_NONE);
 
 	pc_show_questinfo(sd);
@@ -15692,6 +15693,7 @@ void pc_validate_skill(map_session_data *sd) {
 void pc_show_questinfo(map_session_data *sd) {
 #if PACKETVER >= 20090218
 	nullpo_retv(sd);
+	if (sd->item_craft_transaction) return;
 
 	if (sd->m < 0 || sd->m >= MAX_MAPINDEX)
 		return;

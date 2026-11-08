@@ -2050,4 +2050,8 @@
 	parseable_packet( HEADER_CZ_MOVE_ITEM_TO_PERSONAL, sizeof( PACKET_CZ_MOVE_ITEM_TO_PERSONAL ), clif_parse_MoveFromKafraFav, 0 );
 #endif
 
+// Private Craft UI channel; this does not alter normal Enchant packet handlers.
+packet(HEADER_ZC_ITEM_CRAFT, sizeof(PACKET_ZC_ITEM_CRAFT));
+parseable_packet(HEADER_CZ_ITEM_CRAFT, sizeof(PACKET_CZ_ITEM_CRAFT), clif_parse_item_craft, 0);
+
 #endif /* CLIF_PACKETDB_HPP */

@@ -40,6 +40,7 @@
 #include "homunculus.hpp"
 #include "instance.hpp"
 #include "intif.hpp"
+#include "item_craft.hpp"
 #include "itemdb.hpp"
 #include "log.hpp"
 #include "mail.hpp"

@@ -1,0 +1,327 @@
+# Boss Costume Craft recipes. Server is authoritative for all costs and rolls.
+# Chance / ChanceBonus use 1/100 of a percent: 5000 = 50%, 2000 = +20%.
+# Materials: at most 6 distinct item types, including the primary item.
+# ConsumeOnFailure defaults to true. Use false only for retained materials.
+# Boosters are optional; select at most one per attempt, consumed on every roll.
+# Zeny and CashPoints are charged on every roll; CashPoints uses #CASHPOINTS.
+# Result is a fresh identified item, without refine/cards/options from materials.
+
+Header:
+  Type: ITEM_CRAFT_DB
+  Version: 1
+
+Body:
+  - Id: 1
+    Category: Costume
+    Result: C_Boss_Majestic_Goat
+    Chance: 5000
+    Zeny: 5000000
+    CashPoints: 1000
+    Materials:
+      - Item: Magestic_Goat
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 2
+    Category: Costume
+    Result: C_Boss_Grand_Circlet
+    Chance: 5000
+    Zeny: 5000000
+    CashPoints: 1000
+    Materials:
+      - Item: Loard_Circlet
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 3
+    Category: Costume
+    Result: C_Boss_Crown
+    Chance: 1000
+    Zeny: 5000000
+    CashPoints: 1000
+    Materials:
+      - Item: Crown
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 4
+    Category: Costume
+    Result: C_Boss_Corsair
+    Chance: 5000
+    Zeny: 5000000
+    CashPoints: 1000
+    Materials:
+      - Item: Corsair
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 5
+    Category: Costume
+    Result: C_Boss_Spiky_Band
+    Chance: 5000
+    Zeny: 5000000
+    CashPoints: 1000
+    Materials:
+      - Item: Sharp_Gear
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 6
+    Category: Costume
+    Result: C_Boss_Tiara
+    Chance: 5000
+    Zeny: 5000000
+    CashPoints: 1000
+    Materials:
+      - Item: Tiara
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 7
+    Category: Costume
+    Result: C_Boss_Pipe
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Smoking_Pipe
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 8
+    Category: Costume
+    Result: C_Boss_Coronet
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Coronet
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 9
+    Category: Costume
+    Result: C_Boss_Golden_Gear
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Golden_Gear
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 10
+    Category: Costume
+    Result: C_Boss_Jewel_Crown
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Gemmed_Crown
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 11
+    Category: Costume
+    Result: C_Boss_Angel_Wing
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Angelic_Chain
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 12
+    Category: Costume
+    Result: C_Boss_Ghost_Bandana
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Ghost_Bandana
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 13
+    Category: Costume
+    Result: C_Boss_Sphinx_Hat
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Spinx_Helm
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 14
+    Category: Costume
+    Result: C_Boss_Evil_Wing
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Satanic_Chain
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000
+
+  - Id: 15
+    Category: Costume
+    Result: C_Boss_Boy_s_Cap
+    Chance: 6000
+    Zeny: 3000000
+    CashPoints: 1000
+    Materials:
+      - Item: Boy's_Cap
+        Amount: 1
+        ConsumeOnFailure: false
+      - Item: FA_MVP_Coin
+        Amount: 10
+      - Item: Oridecon
+        Amount: 10
+      - Item: Elunium
+        Amount: 10
+    Boosters:
+      - Item: Certificate
+        Amount: 1
+        ChanceBonus: 2000

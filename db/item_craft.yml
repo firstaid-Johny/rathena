@@ -1,0 +1,55 @@
+# Item Craft Database
+#
+# Recipes are defined in db/import/item_craft.yml.
+# Reload through @reloaditemdb. Open crafting through the item_craft command.
+# The native Client also reads ItemCraftSystem.lub; regenerate it after DB changes.
+#
+# - Id                  Recipe ID, 1..255. Must match the generated Client catalog.
+#   Category            Weapon, Armor, Costume, or Other.
+#   Result              Result item AegisName; one fresh identified item. Other excludes pet eggs.
+#   Chance              Base chance: 10000 = 100%, 5000 = 50%. (Default: 10000)
+#   Zeny                Cost charged on success AND failure. (Default: 0)
+#   CashPoints          #CASHPOINTS charged on success AND failure. (Default: 0)
+#   Materials           1..6 distinct item types; currencies/boosters are separate.
+#     - Item            Material AegisName.
+#       Amount          Quantity required. (Default: 1)
+#       ConsumeOnFailure  Whether failure consumes this material. (Default: true)
+#   Boosters            Up to 4 choices. Player selects none or ONE per attempt.
+#     - Item            Booster AegisName, distinct from Materials and Result.
+#       Amount          Quantity consumed on success AND failure. (Default: 1)
+#       ChanceBonus     Added chance; final chance is capped at 10000.
+#
+# Example:
+#   - Id: 1
+#     Category: Costume
+#     Result: C_Boss_Majestic_Goat
+#     Chance: 5000
+#     Zeny: 5000000
+#     CashPoints: 1000
+#     Materials:
+#       - Item: Magestic_Goat
+#         ConsumeOnFailure: false  # Keep primary on a failed roll.
+#       - Item: FA_MVP_Coin
+#         Amount: 10
+#     Boosters:
+#       - Item: Certificate
+#         ChanceBonus: 2000        # 50% + 20% = 70%.
+
+# Other category example (not enabled):
+#   - Id: 16
+#     Category: Other
+#     Result: Red_Potion
+#     Chance: 10000
+#     Materials:
+#       - Item: Apple
+#         Amount: 2
+# Other includes accessories, consumables, Etc, cards, ammo, pet armor and charms.
+# Pet eggs need their own pet record and are not supported as crafting results.
+
+Header:
+  Type: ITEM_CRAFT_DB
+  Version: 1
+
+Footer:
+  Imports:
+    - Path: db/import/item_craft.yml

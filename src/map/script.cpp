@@ -47,6 +47,7 @@
 #include "homunculus.hpp"
 #include "instance.hpp"
 #include "intif.hpp"
+#include "item_craft.hpp"
 #include "itemdb.hpp"
 #include "log.hpp"
 #include "mail.hpp"
@@ -27918,6 +27919,13 @@ BUILDIN_FUNC(item_reform){
 #endif
 }
 
+BUILDIN_FUNC(item_craft) {
+    map_session_data* sd;
+    if (!script_rid2sd(sd)) return SCRIPT_CMD_FAILURE;
+    if (!item_craft_open(*sd)) clif_displaymessage(sd->fd, "Crafting is unavailable. Check your current action or the Craft DB.");
+    return SCRIPT_CMD_SUCCESS;
+}
+
 BUILDIN_FUNC(item_enchant){
 #if !( PACKETVER_RE_NUM >= 20211103 || PACKETVER_MAIN_NUM >= 20220330 )
 	ShowError( "buildin_item_enchant: This command requires packet version 2021-11-03 or newer.\n" );
@@ -29169,6 +29177,7 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(add_reputation_points, "ii?"),
 	BUILDIN_DEF(item_reform, "??"),
 	BUILDIN_DEF(item_enchant, "i?"),
+	BUILDIN_DEF(item_craft, ""),
 	BUILDIN_DEF(itemlink, "i?????????"),
 	BUILDIN_DEF(mesitemlink, "v??"),
 	BUILDIN_DEF(addfame, "i?"),

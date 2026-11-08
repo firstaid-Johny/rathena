@@ -1105,3 +1105,174 @@ Body:
     Name: Aliza Egg
     Type: Petegg
     Buy: 20
+
+  # BEGIN BOSS COSTUME CRAFT ITEMS
+  - Id: 100101
+    AegisName: FA_MVP_Coin
+    Name: FirstAid MVP Coin
+    Type: Etc
+  - Id: 190200
+    AegisName: C_Boss_Majestic_Goat
+    Name: Costume Majestic Goat
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 41
+    Script: |
+      bonus2 bExpAddRace,RC_All,10;
+      bonus2 bDropAddRace,RC_All,10;
+      bonus bAllStats,3;
+  - Id: 190201
+    AegisName: C_Boss_Grand_Circlet
+    Name: Costume Grand Circlet
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 93
+    Script: |
+      bonus2 bExpAddRace,RC_All,10;
+      bonus2 bDropAddRace,RC_All,10;
+      bonus bAllStats,3;
+  - Id: 190202
+    AegisName: C_Boss_Crown
+    Name: Costume Crown
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 45
+    Script: |
+      bonus2 bExpAddRace,RC_All,10;
+      bonus2 bDropAddRace,RC_All,10;
+      bonus bAllStats,3;
+  - Id: 190203
+    AegisName: C_Boss_Corsair
+    Name: Costume Corsair
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 105
+    Script: |
+      bonus2 bExpAddRace,RC_All,10;
+      bonus2 bDropAddRace,RC_All,10;
+      bonus bAllStats,3;
+  - Id: 190204
+    AegisName: C_Boss_Spiky_Band
+    Name: Costume Spiky Band
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 43
+    Script: |
+      bonus2 bExpAddRace,RC_All,10;
+      bonus2 bDropAddRace,RC_All,10;
+      bonus bAllStats,3;
+  - Id: 190205
+    AegisName: C_Boss_Tiara
+    Name: Costume Tiara
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 19
+    Script: |
+      bonus2 bExpAddRace,RC_All,10;
+      bonus2 bDropAddRace,RC_All,10;
+      bonus bAllStats,3;
+  - Id: 190206
+    AegisName: C_Boss_Pipe
+    Name: Costume Pipe
+    Type: Armor
+    Locations:
+      Costume_Head_Low: true
+    View: 55
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;
+  - Id: 190207
+    AegisName: C_Boss_Coronet
+    Name: Costume Coronet
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 33
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;
+  - Id: 190208
+    AegisName: C_Boss_Golden_Gear
+    Name: Costume Golden Gear
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 30
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;
+  - Id: 190209
+    AegisName: C_Boss_Jewel_Crown
+    Name: Costume Jewel Crown
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 88
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;
+  - Id: 190210
+    AegisName: C_Boss_Angel_Wing
+    Name: Costume Angel Wing
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 38
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;
+  - Id: 190211
+    AegisName: C_Boss_Ghost_Bandana
+    Name: Costume Ghost Bandana
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 61
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;
+  - Id: 190212
+    AegisName: C_Boss_Sphinx_Hat
+    Name: Costume Sphinx Hat
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 137
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;
+  - Id: 190213
+    AegisName: C_Boss_Evil_Wing
+    Name: Costume Evil Wing
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 39
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;
+  - Id: 190214
+    AegisName: C_Boss_Boy_s_Cap
+    Name: Costume Boy's Cap
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 102
+    Script: |
+      bonus2 bExpAddRace,RC_All,7;
+      bonus2 bDropAddRace,RC_All,7;
+      bonus bAllStats,1;

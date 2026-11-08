@@ -1,6 +1,7 @@
 // Copyright (c) rAthena Dev Teams - Licensed under GNU GPL
 // For more information, see LICENCE in the main folder
 
+#include "item_craft.hpp"
 #include "itemdb.hpp"
 
 #include <chrono>
@@ -5003,6 +5004,7 @@ static void itemdb_read(void) {
 	laphine_upgrade_db.load();
 	item_reform_db.load();
 	item_enchant_db.load();
+	item_craft_reload();
 	item_package_db.load();
 
 	if (battle_config.feature_roulette)
@@ -5098,6 +5100,7 @@ void do_final_itemdb(void) {
 	laphine_upgrade_db.clear();
 	item_reform_db.clear();
 	item_enchant_db.clear();
+	item_craft_db.clear();
 	item_package_db.clear();
 	if (battle_config.feature_roulette)
 		itemdb_roulette_free();
