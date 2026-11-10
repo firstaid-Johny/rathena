@@ -658,13 +658,17 @@ void pet_set_intimate(pet_data *pd, int32 value)
     if (pd->pet.intimate == PET_INTIMATE_NONE && pd->target_id != 0)
         pet_unlocktarget(pd);
 
-    // Zero intimacy is still an owned pet. Preserve its egg and rename flag.
+    // Retain the egg at zero unless the configured legacy runaway rule applies.
     if (sd != nullptr) {
         int32 index = pet_egg_search(sd, pd->pet.pet_id);
         if (index >= 0 && index < MAX_INVENTORY) {
-            sd->inventory.u.items_inventory[index].card[3] &= 1;
-            sd->inventory.u.items_inventory[index].card[3] |= pet_get_card3_intimacy(pd->pet.intimate);
-            sd->inventory.dirty = true;
+			if( battle_config.pet_zero_intimacy_runaway && pd->pet.intimate <= PET_INTIMATE_NONE )
+				pc_delitem(sd, index, 1, 0, 0, LOG_TYPE_OTHER);
+			else {
+				sd->inventory.u.items_inventory[index].card[3] &= 1;
+				sd->inventory.u.items_inventory[index].card[3] |= pet_get_card3_intimacy(pd->pet.intimate);
+				sd->inventory.dirty = true;
+			}
         }
     }
 
@@ -861,6 +865,12 @@ static TIMER_FUNC(pet_hungry){
 	}
 
 	pd->pet_hungry_timer = INVALID_TIMER;
+
+	if( battle_config.pet_zero_intimacy_runaway && pd->pet.intimate <= PET_INTIMATE_NONE ){
+		// Also apply a reload that enables runaway for an already-zero pet.
+		pet_set_intimate(pd, PET_INTIMATE_NONE);
+		return 1;
+	}
 
 	std::shared_ptr<s_pet_db> pet_db_ptr = pd->get_pet_db();
 
@@ -1439,8 +1449,9 @@ int32 pet_menu(map_session_data *sd,int32 menunum)
 	if (sd->pd == nullptr)
 		return 1;
 
-    // An owned zero-intimacy pet can still be fed or returned to its egg.
-	if(!sd->status.pet_id || sd->pd->pet.incubate)
+	// Protected zero-intimacy pets remain usable; legacy runaway pets do not.
+	if(!sd->status.pet_id || sd->pd->pet.incubate ||
+		(battle_config.pet_zero_intimacy_runaway && sd->pd->pet.intimate <= PET_INTIMATE_NONE))
 		return 1;
 
 	switch(menunum) {
@@ -1781,6 +1792,11 @@ static int32 pet_ai_sub_hard(pet_data *pd, map_session_data *sd, t_tick tick)
 	if(pd->ud.walktimer != INVALID_TIMER && pd->ud.walkpath.path_pos <= 2)
 		return 0; // No thinking when you just started to walk.
 
+	if( battle_config.pet_zero_intimacy_runaway && pd->pet.intimate <= PET_INTIMATE_NONE ){
+		pet_randomwalk(pd, tick);
+		return 0;
+	}
+
 	if (!check_distance_bl(sd, pd, pd->db->range3)) {
 		// Master too far, chase.
 		if(pd->target_id)
@@ -1812,7 +1828,7 @@ static int32 pet_ai_sub_hard(pet_data *pd, map_session_data *sd, t_tick tick)
 		pd->ud.state.change_walk_target = 1;
 	}
 
-    // Stay with the owner at zero intimacy instead of wandering away.
+    // With runaway disabled, stay with the owner at zero intimacy.
     // Combat and looting remain inactive until intimacy is restored.
     if (pd->pet.intimate <= PET_INTIMATE_NONE) {
         if (pd->target_id != 0)

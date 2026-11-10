@@ -44,3 +44,6 @@
 { "feature.goldpc_time", &battle_config.feature_goldpc_time, 3600, 1, INT_MAX },
 { "feature.goldpc_max_points", &battle_config.feature_goldpc_max_points, 300, 0, INT_MAX },
 { "feature.goldpc_vip", &battle_config.feature_goldpc_vip, 1, 0, 1 },
+
+{ "pet_owner_death_intimacy_loss", &battle_config.pet_owner_death_intimacy_loss, 0, 0, 1 },
+{ "pet_zero_intimacy_runaway", &battle_config.pet_zero_intimacy_runaway, 0, 0, 1 },

@@ -22895,9 +22895,12 @@ void clif_parse_refineui_refine( int32 fd, map_session_data* sd ){
 		if (info->broadcast_failure) {
 			clif_broadcast_refine_result(*sd, *item, item->refine + 1, false);
 		}
-		// Blacksmith blessings were used to prevent breaking and downgrading
+		// Blessings protect the equipment, but failure lowers its current refine by one.
 		if( blacksmith_amount > 0 ){
-			clif_refine( *sd, index, ITEMREFINING_FAILURE2 );
+			log_pick_pc( sd, LOG_TYPE_OTHER, -1, item );
+			item->refine = cap_value( item->refine - 1, 0, MAX_REFINE );
+			log_pick_pc( sd, LOG_TYPE_OTHER, 1, item );
+			clif_refine( *sd, index, ITEMREFINING_DOWNGRADE );
 			clif_refineui_info( sd, index );
 		// Delete the item if it is breakable
 		}else if( cost->breaking_rate > 0 && ( rnd() % 10000 ) < cost->breaking_rate ){

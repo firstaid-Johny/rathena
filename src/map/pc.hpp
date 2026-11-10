@@ -4,6 +4,7 @@
 #ifndef PC_HPP
 #define PC_HPP
 
+#include <array>
 #include <bitset>
 #include <memory>
 #include <map>
@@ -572,6 +573,8 @@ public:
     // Transient crafting authorization. No SQL fields or recurring timer.
     bool item_craft_transaction = false; // Defer quest/bonus callbacks until a craft commit finishes.
     uint64 item_craft_token = 0;
+	// One-shot card effects belong to this session, never a subsequent login.
+	std::array<int32, 4> gender_card_timers{{ INVALID_TIMER, INVALID_TIMER, INVALID_TIMER, INVALID_TIMER }};
     uint32 item_craft_revision = 0;
     int16 item_craft_map = -1, item_craft_x = 0, item_craft_y = 0;
     t_tick item_craft_expire = 0;
@@ -1592,6 +1595,7 @@ int32 pc_equipswitch( map_session_data* sd, int32 index );
 void pc_equipswitch_remove( map_session_data* sd, int32 index );
 void pc_checkitem(map_session_data*);
 void pc_check_available_item(map_session_data *sd, uint8 type);
+bool pc_changegendercard(map_session_data* sd, int32 n);
 int32 pc_useitem(map_session_data*,int32);
 
 int32 pc_skillatk_bonus(map_session_data *sd, uint16 skill_id);

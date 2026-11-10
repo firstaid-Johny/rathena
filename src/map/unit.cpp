@@ -27,6 +27,7 @@
 #include "guild.hpp"
 #include "homunculus.hpp"
 #include "intif.hpp"
+#include "log.hpp" // LOG_TYPE_OTHER for legacy runaway egg removal.
 #include "map.hpp"
 #include "mercenary.hpp"
 #include "mob.hpp"
@@ -1217,7 +1218,8 @@ bool unit_movepos(block_list *bl, int16 dst_x, int16 dst_y, int32 easy, bool che
 		} else
 			sd->areanpc.clear();
 
-		if( sd->status.pet_id > 0 && sd->pd ) {
+		if( sd->status.pet_id > 0 && sd->pd &&
+			(!battle_config.pet_zero_intimacy_runaway || sd->pd->pet.intimate > PET_INTIMATE_NONE) ) {
 			// Check if pet needs to be teleported. [Skotlex]
 			int32 flag = 0;
 			block_list* pbl = sd->pd;
@@ -3751,9 +3753,17 @@ int32 unit_remove_map_(block_list *bl, clr_type clrtype, const char* file, int32
 			mob_setstate(*md, MSS_IDLE);
 			break;
 		}
-        case BL_PET:
-            // Zero intimacy does not invalidate ownership or destroy the pet.
-            break;
+		case BL_PET: {
+			pet_data *pd = (pet_data*)bl;
+			if( battle_config.pet_zero_intimacy_runaway && pd->pet.intimate <= PET_INTIMATE_NONE &&
+				!(pd->master && !pd->master->state.active) ){
+				clif_clearunit_area(*bl, clrtype);
+				map_delblock(bl);
+				unit_free(bl, CLR_OUTSIGHT);
+				return 0;
+			}
+			break;
+		}
 		case BL_HOM: {
 			homun_data *hd = (homun_data *)bl;
 
@@ -4049,9 +4059,19 @@ int32 unit_free(block_list *bl, clr_type clrtype)
 			pet_hungry_timer_delete(pd);
 			pet_clear_support_bonuses(sd);
 
-            // Save even at zero: logout, map changes and returning to an egg
-            // must not delete a still-owned pet from SQL.
-            intif_save_petdata(pd->pet.account_id, &pd->pet);
+			if( !battle_config.pet_zero_intimacy_runaway || pd->pet.intimate > PET_INTIMATE_NONE )
+				intif_save_petdata(pd->pet.account_id, &pd->pet);
+			else {
+				// A config reload may enable runaway after the pet already reached zero.
+				// Remove any remaining egg before deleting SQL to avoid an orphan egg.
+				if( sd ){
+					int32 index = pet_egg_search(sd, pd->pet.pet_id);
+					if( index >= 0 && index < MAX_INVENTORY )
+						pc_delitem(sd, index, 1, 0, 0, LOG_TYPE_OTHER);
+					sd->status.pet_id = 0;
+				}
+				intif_delete_petdata(pd->pet.pet_id);
+			}
 
 			if( sd )
 				sd->pd = nullptr;

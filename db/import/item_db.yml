@@ -1276,3 +1276,32 @@ Body:
       bonus2 bExpAddRace,RC_All,7;
       bonus2 bDropAddRace,RC_All,7;
       bonus bAllStats,1;
+
+  # Native client confirmation; handled in pc_changegendercard without an item Script.
+  - Id: 103061
+    AegisName: Change_Gender_Card
+    Name: Gender Change Card
+    Type: Usable
+    Trade:
+      NoDrop: true
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoStorage: true
+      NoGuildStorage: true
+      NoMail: true
+      NoAuction: true
+
+  # Cash shop: inventory expansion uses the existing native client/server flow.
+  - Id: 25793
+    AegisName: Inventory_Ex
+    Name: Inventory Expansion Coupon
+    Type: Etc
+    Trade:
+      NoDrop: true
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoGuildStorage: true
+      NoMail: true
+      NoAuction: true

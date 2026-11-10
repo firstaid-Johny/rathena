@@ -10274,6 +10274,9 @@
 	export_constant(HAT_EF_ROS_GREEN);
 	export_constant(HAT_EF_ROS_RGB);
 	export_constant(HAT_EF_ASTRAL_CRYSTAL_CAST);
+	export_constant(HAT_EF_GENDER_CHANGE);
+	export_constant(HAT_EF_GENDER_CHANGE_CAST);
+	export_constant(HAT_EF_GENDER_CHANGE_LOOP);
 
 	/* pet catch */
 	export_constant(PET_CATCH_UNIVERSAL_NO_BOSS);

@@ -56,7 +56,7 @@ Body:
   - Id: 3
     Category: Costume
     Result: C_Boss_Crown
-    Chance: 1000
+    Chance: 5000
     Zeny: 5000000
     CashPoints: 1000
     Materials:

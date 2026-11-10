@@ -32,3 +32,7 @@ int feature_goldpc_active;
 int feature_goldpc_time;
 int feature_goldpc_max_points;
 int feature_goldpc_vip;
+
+// Pet safety switches: defaults preserve owned pets and intimacy on death.
+int32 pet_owner_death_intimacy_loss;
+int32 pet_zero_intimacy_runaway;

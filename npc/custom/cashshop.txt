@@ -1,0 +1,41 @@
+//===== Cash Shop NPC ========================================
+// 01. Battle Manual Box | ID 14156 | 500 P
+// 02. Giant Fly Wing 50 Box | ID 13570 | 300 P
+// 03. Insurance Package | ID 12901 | 300 P
+// 04. JOB Battle Manual Box | ID 13990 | 500 P
+// 05. Kafra Card Box | ID 12909 | 300 P
+// 06. Megaphone 10 Box | ID 14175 | 200 P
+// 07. Token of Siegfried Box | ID 12922 | 300 P
+// 08. Battle Manual | ID 12208 | 60 P
+// 09. JOB Battle Manual | ID 14592 | 60 P
+// 10. Life Insurance | ID 12209 | 35 P
+// 11. Kafra Card | ID 12211 | 35 P
+// 12. Megaphone | ID 12221 | 25 P
+// 13. Token Of Siegfried | ID 7621 | 35 P
+// 14. Decussate Ring Box | ID 14248 | 1990 P
+// 15. Dragon Ring Box | ID 14251 | 1990 P
+// 16. Chemical Ring Box | ID 14245 | 1990 P
+// 17. Insecticide Ring Box | ID 14246 | 1990 P
+// 18. Fisher Ring Box | ID 14247 | 1990 P
+// 19. Bloody Ring Box | ID 14249 | 1990 P
+// 20. Satanic Ring Box | ID 14250 | 1990 P
+// 21. Beholder Ring Box | ID 14242 | 1990 P
+// 22. Hallow Ring Box | ID 14243 | 1990 P
+// 23. Clamorous Ring Box | ID 14244 | 1990 P
+// 24. Clothing Dye Coupon - สีชุด (Coupon ชั่วคราว) | ID 6046 | 2999 P
+// 25. Louise's Beauty Coupon - สีผม (Coupon ชั่วคราว) | ID 7908 | 999 P
+// 26. Hairstyle Coupon - ทรงผม (Coupon ชั่วคราว) | ID 7622 | 1999 P
+// 27. VIP Member 1 Day | ID 100012 | 150 P
+// 28. VIP Member 7 Day | ID 100014 | 1000 P
+// 29. VIP Member 15 Day | ID 100015 | 1500 P
+// 30. VIP Member 30 Day | ID 100016 | 2500 P
+// 31. Inventory Expansion Coupon | ID 25793 | 150 P
+// 32. Gender Change Card | ID 103061 | 1990 P
+//============================================================
+
+-	cashshop	Cash Shop#main_cashshop	564,14156:500,13570:300,12901:300,13990:500,12909:300,14175:200,12922:300,12208:60,14592:60,12209:35,12211:35,12221:25,7621:35,14248:1990,14251:1990,14245:1990,14246:1990,14247:1990,14249:1990,14250:1990,14242:1990,14243:1990,14244:1990,6046:2999,7908:999,7622:1999,100012:150,100014:1000,100015:1500,100016:2500,25793:150,103061:1990
+
+prontera,149,170,7	script	Cash Shop#call_cashshop	564,{
+	callshop "Cash Shop#main_cashshop",1;
+	end;
+}

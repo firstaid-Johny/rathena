@@ -367,6 +367,17 @@ int32 char_mmo_char_tosql(uint32 char_id, struct mmo_charstatus* p){
 			strcat(save_status, " status2");
 	}
 
+	// Preserve account-inherited SQL sex (A) until this character actually changes.
+	if( p->sex != cp->sex && (p->sex == SEX_MALE || p->sex == SEX_FEMALE) ){
+		if( SQL_ERROR == Sql_Query(sql_handle,
+			"UPDATE `%s` SET `sex`='%c' WHERE `account_id`='%d' AND `char_id`='%d'",
+			schema_config.char_db, p->sex == SEX_MALE ? 'M' : 'F', p->account_id, p->char_id) ){
+			Sql_ShowDebug(sql_handle);
+			errors++;
+		} else
+			strcat(save_status, " sex");
+	}
+
 	/* Mercenary Owner */
 	if( (p->mer_id != cp->mer_id) ||
 		(p->arch_calls != cp->arch_calls) || (p->arch_faith != cp->arch_faith) ||
