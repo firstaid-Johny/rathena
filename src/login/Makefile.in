@@ -1,3 +1,9 @@
+ifeq ($(OS),Windows_NT)
+MAC_HASH_LIB=-lbcrypt
+else
+MAC_HASH_LIB=-lcrypto
+endif
+
 
 COMMON_H = $(shell ls ../common/*.hpp)
 COMMON_AR = ../common/obj/common.a
@@ -63,7 +69,7 @@ obj:
 
 login-server: obj $(LOGIN_DIR_OBJ) $(COMMON_AR) $(RAPIDYAML_AR)
 	@echo "	LD	@OLOG@@EXEEXT@"
-	@@CXX@ @LDFLAGS@ -o ../../@OLOG@@EXEEXT@ $(LOGIN_DIR_OBJ) $(COMMON_AR) $(LIBCONFIG_AR) $(RAPIDYAML_AR) @LIBS@ @MYSQL_LIBS@
+	@@CXX@ @LDFLAGS@ -o ../../@OLOG@@EXEEXT@ $(LOGIN_DIR_OBJ) $(COMMON_AR) $(LIBCONFIG_AR) $(RAPIDYAML_AR) @LIBS@ @MYSQL_LIBS@ $(MAC_HASH_LIB)
 
 # login object files
 

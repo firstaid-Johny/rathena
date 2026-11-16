@@ -975,6 +975,14 @@ public:
 	bool collection_bonus_recording = false;
 	std::map<std::vector<int32>, int64> collection_bonus_totals;
 	std::vector<t_itemid> collection_preview_ids; // Client-only rows; never persisted.
+ uint64 collection_ui_token=0;
+ uint32 collection_ui_revision=0;
+ t_tick collection_ui_expire=0;
+ int16 collection_ui_map=-1;
+ int32 collection_ui_npc=0;
+ bool collection_ui_requested=false,collection_ui_active=false;
+ t_itemid collection_ui_pick_id=0;
+ std::map<int16,item> collection_ui_candidates; // Exact item snapshots for explicit deposit selection.
 	bool force_remove_party_ef = false;
 
 	void update_look( _look look );
@@ -1188,9 +1196,9 @@ extern JobDatabase job_db;
 #define pc_isidle_hom(sd)     ( (sd)->hd && ( (sd)->chatID || (sd)->state.vending || (sd)->state.buyingstore || DIFF_TICK(last_tick, (sd)->idletime_hom) >= battle_config.hom_idle_no_share ) )
 #define pc_isidle_mer(sd)     ( (sd)->md && ( (sd)->chatID || (sd)->state.vending || (sd)->state.buyingstore || DIFF_TICK(last_tick, (sd)->idletime_mer) >= battle_config.mer_idle_no_share ) )
 #define pc_istrading(sd)      ( (sd)->npc_id || (sd)->state.vending || (sd)->state.buyingstore || (sd)->state.trading )
-static bool pc_cant_act2( map_session_data* sd ){
+static bool pc_cant_act2( map_session_data* sd, bool collection_owner = false ){
 	return sd->state.vending || sd->state.buyingstore || (sd->sc.opt1 && sd->sc.opt1 != OPT1_BURNING)
-		|| sd->state.trading || sd->state.storage_flag || sd->state.prevend || sd->state.refineui_open
+		|| sd->state.trading || (sd->state.storage_flag && !(collection_owner && sd->collection_ui_active && sd->state.storage_flag==3)) || sd->state.prevend || sd->state.refineui_open
 		|| sd->state.stylist_open || sd->state.inventory_expansion_confirmation || sd->npc_shopid
 		|| sd->state.barter_open || sd->state.barter_extended_open
 		|| sd->state.laphine_synthesis || sd->state.laphine_upgrade
@@ -1198,8 +1206,8 @@ static bool pc_cant_act2( map_session_data* sd ){
 		|| sd->state.item_reform || sd->state.item_enchant_index;
 }
 // equals pc_cant_act2 and additionally checks for chat rooms and npcs
-static bool pc_cant_act( map_session_data* sd ){
-	return sd->npc_id || sd->chatID || pc_cant_act2( sd );
+static bool pc_cant_act( map_session_data* sd, bool collection_owner = false ){
+	return sd->npc_id || sd->chatID || pc_cant_act2( sd, collection_owner );
 }
 
 #define pc_setdir(sd,b,h)     ( (sd)->ud.dir = (b) ,(sd)->head_dir = (h) )
@@ -1358,6 +1366,7 @@ extern ReputationDatabase reputation_db;
 struct s_collection_entry {
 	t_itemid id;
 	script_code* script = nullptr;
+	std::vector<std::string> display_bonuses; // Read-only description; never executes an unowned bonus.
 	~s_collection_entry();
 };
 

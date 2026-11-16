@@ -48,6 +48,7 @@
 #include "instance.hpp"
 #include "intif.hpp"
 #include "item_craft.hpp"
+#include "collection_ui.hpp"
 #include "itemdb.hpp"
 #include "log.hpp"
 #include "mail.hpp"
@@ -10302,16 +10303,10 @@ BUILDIN_FUNC(guilddonate)
 	return SCRIPT_CMD_SUCCESS;
 }
 
-BUILDIN_FUNC(getcollectionbonuslist)
+std::vector<std::string> collection_bonus_lines(const CollectionBonusMap& input)
 {
-	map_session_data* sd;
-	if (!script_rid2sd(sd))
-		return SCRIPT_CMD_FAILURE;
-	if (sd->state.collection_flag & PCCOLLECTION_LOAD) {
-		script_pushint(st, -1);
-		return SCRIPT_CMD_SUCCESS;
-	}
 	static const std::map<std::string, std::string> labels = {
+		{ "bAllStats", "All Stats" },
 		{ "bStr", "STR" },
 		{ "bAgi", "AGI" },
 		{ "bVit", "VIT" },
@@ -10361,7 +10356,7 @@ BUILDIN_FUNC(getcollectionbonuslist)
 	// Both cast-rate bonuses share the same calculation in Pre-Renewal.
 	// Combine only identical parameters, so skill-specific modifiers stay separate.
 	std::map<std::vector<int32>, int64> totals;
-	for (const auto& row : sd->collection_bonus_totals) {
+	for (const auto& row : input) {
 		auto key = row.first;
 		if (key[0] == SP_VARCASTRATE) key[0] = SP_CASTRATE;
 		totals[key] += row.second;
@@ -10454,7 +10449,7 @@ BUILDIN_FUNC(getcollectionbonuslist)
 			}
 			text += " " + detail;
 		}
-		const bool flat = name == "bAddMaxWeight" || name == "bAgi" || name == "bBaseAtk" || name == "bCritical" || name == "bDef" || name == "bDex" || name == "bFlee" || name == "bFlee2" || name == "bHit" || name == "bInt" || name == "bLuk" || name == "bMatk" || name == "bMaxHP" || name == "bMaxSP" || name == "bMdef" || name == "bStr" || name == "bVit";
+		const bool flat = name == "bAllStats" || name == "bAddMaxWeight" || name == "bAgi" || name == "bBaseAtk" || name == "bCritical" || name == "bDef" || name == "bDex" || name == "bFlee" || name == "bFlee2" || name == "bHit" || name == "bInt" || name == "bLuk" || name == "bMatk" || name == "bMaxHP" || name == "bMaxSP" || name == "bMdef" || name == "bStr" || name == "bVit";
 		const double divisor = name == "bResEff" ? 100.0 : name == "bAddMaxWeight" ? 10.0 : 1.0;
 		char value[64];
 		const int64 display_value = (name == "bCastrate" || name == "bDelayrate") ? -row.second : row.second;
@@ -10466,11 +10461,28 @@ BUILDIN_FUNC(getcollectionbonuslist)
 	std::stable_sort(display_lines.begin(), display_lines.end(), [](const auto& lhs, const auto& rhs) {
 		return lhs.first < rhs.first;
 	});
-	int32 index = 0;
-	for (const auto& line : display_lines)
-		setd_sub_str(st, sd, "@collection_bonus_lines$", index++, line.second.c_str(), nullptr);
-	script_pushint(st, index);
-	return SCRIPT_CMD_SUCCESS;
+	std::vector<std::string> result;
+	for(const auto& line:display_lines) result.push_back(line.second);
+	return result;
+}
+
+BUILDIN_FUNC(opencollectionui)
+{
+ map_session_data* sd;
+ if(!script_rid2sd(sd))return SCRIPT_CMD_FAILURE;
+ script_pushint(st,collection_ui_open(*sd)?1:0);
+ return SCRIPT_CMD_SUCCESS;
+}
+
+BUILDIN_FUNC(getcollectionbonuslist)
+{
+ map_session_data* sd;
+ if(!script_rid2sd(sd))return SCRIPT_CMD_FAILURE;
+ if(sd->state.collection_flag&PCCOLLECTION_LOAD){script_pushint(st,-1);return SCRIPT_CMD_SUCCESS;}
+ const auto lines=collection_bonus_lines(sd->collection_bonus_totals);
+ int32 index=0;
+ for(const auto& line:lines)setd_sub_str(st,sd,"@collection_bonus_lines$",index++,line.c_str(),nullptr);
+ script_pushint(st,index);return SCRIPT_CMD_SUCCESS;
 }
 
 BUILDIN_FUNC(autobonus)
@@ -29071,6 +29083,7 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(jobcanentermap,"s?"),
 	BUILDIN_DEF(openstorage2,"i??"),
 	BUILDIN_DEF(getcollectionbonuslist,""),
+	BUILDIN_DEF(opencollectionui,""),
 	BUILDIN_DEF(guilddonateconfigure,""),
 	BUILDIN_DEF(guilddonaterefresh,""),
 	BUILDIN_DEF(guilddonateinfo,"i?"),

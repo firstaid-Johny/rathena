@@ -5,6 +5,7 @@
 #define LOGINLOG_HPP
 
 #include <memory>
+#include "loginmac.hpp"
 
 #include <common/cbasetypes.hpp>
 
@@ -23,7 +24,7 @@ unsigned long loginlog_failedattempts(uint32 ip, uint32 minutes);
  * @param rcode:
  * @param message:
  */
-void login_log(uint32 ip, const char* username, int32 rcode, const char* message);
+void login_log(uint32 ip, const char* username, int32 rcode, const char* message, uint32 account_id = 0, const LoginMac* mac = nullptr);
 
 /**
  * Read configuration options.

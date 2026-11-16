@@ -54,6 +54,10 @@ static void logclif_auth_ok(struct login_session_data* sd) {
 
 	if( !global_core->is_running() ){
 		// players can only login while running
+		login_log(ip, sd->userid, 3, "server not running", sd->account_id, &sd->device_mac);
+		login_log(ip, sd->userid, 3, "required group mismatch", sd->account_id, &sd->device_mac);
+		login_log(ip, sd->userid, 3, "minimum group mismatch", sd->account_id, &sd->device_mac);
+		login_log(ip, sd->userid, 3, "no char-server online", sd->account_id, &sd->device_mac);
 		logclif_sent_auth_result(fd,1); // server closed
 		return;
 	}
@@ -94,6 +98,7 @@ static void logclif_auth_ok(struct login_session_data* sd) {
 				logchrif_sendallwos(-1, buf, 6);
 				if( data->waiting_disconnect == INVALID_TIMER )
 					data->waiting_disconnect = add_timer(gettick()+AUTH_TIMEOUT, login_waiting_disconnect_timer, sd->account_id, 0);
+				login_log(ip, sd->userid, 8, "account already online", sd->account_id, &sd->device_mac);
 				logclif_sent_auth_result(fd,8); // 08 = Server still recognizes your last login
 				return;
 			}
@@ -108,7 +113,9 @@ static void logclif_auth_ok(struct login_session_data* sd) {
 		}
 	}
 
-	login_log(ip, sd->userid, 100, "login ok");
+	if( !login_get_accounts_db()->record_login_mac(login_get_accounts_db(), sd->account_id, sd->device_mac) )
+		ShowError("Unable to save latest login MAC for account %u. Check SQL migration.\n", sd->account_id);
+	login_log(ip, sd->userid, 100, "login ok", sd->account_id, &sd->device_mac);
 	ShowStatus("Connection of the account '%s' accepted.\n", sd->userid);
 
 	PACKET_AC_ACCEPT_LOGIN* p = reinterpret_cast<PACKET_AC_ACCEPT_LOGIN*>( packet_buffer );
@@ -212,11 +219,11 @@ static void logclif_auth_failed(struct login_session_data* sd, int32 result) {
 	if (login_config.log_login)
 	{
 		if(result >= 0 && result <= 15)
-		    login_log(ip, sd->userid, result, msg_txt(result));
+		    login_log(ip, sd->userid, result, msg_txt(result), sd->audit_account_id, &sd->device_mac);
 		else if(result >= 99 && result <= 104)
-		    login_log(ip, sd->userid, result, msg_txt(result-83)); //-83 offset
+		    login_log(ip, sd->userid, result, msg_txt(result-83), sd->audit_account_id, &sd->device_mac); //-83 offset
 		else
-		    login_log(ip, sd->userid, result, msg_txt(22)); //unknow error
+		    login_log(ip, sd->userid, result, msg_txt(22), sd->audit_account_id, &sd->device_mac); //unknow error
 	}
 
 	if( (result == 0 || result == 1) && login_config.dynamic_pass_failure_ban )
@@ -265,6 +272,8 @@ static bool logclif_parse_updclhash( int32 fd, struct login_session_data& sd ){
 template <typename P>
 static bool logclif_parse_reqauth_raw( int32 fd, login_session_data& sd ){
 	P* p = (P*)RFIFOP( fd, 0 );
+	sd.device_mac = login_mac_capture(*p, 0);
+	sd.audit_account_id = 0;
 
 	char ip[16];
 	uint32 ipl = session[fd]->client_addr;
@@ -296,6 +305,8 @@ static bool logclif_parse_reqauth_raw( int32 fd, login_session_data& sd ){
 template <typename P>
 static bool logclif_parse_reqauth_md5( int32 fd, login_session_data& sd ){
 	P* p = (P*)RFIFOP( fd, 0 );
+	sd.device_mac = login_mac_capture(*p, 0);
+	sd.audit_account_id = 0;
 
 	char ip[16];
 	uint32 ipl = session[fd]->client_addr;
@@ -328,6 +339,8 @@ static bool logclif_parse_reqauth_md5( int32 fd, login_session_data& sd ){
 template <typename P>
 static bool logclif_parse_reqauth_sso( int32 fd, login_session_data& sd ){
 	P* p = (P*)RFIFOP( fd, 0 );
+	sd.device_mac = login_mac_capture(*p, 0);
+	sd.audit_account_id = 0;
 
 	char ip[16];
 	uint32 ipl = session[fd]->client_addr;

@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "storage.hpp"
+#include "collection_ui.hpp"
 
 #include <cstdlib>
 #include <cstring>
@@ -206,13 +207,13 @@ static enum e_storage_add storage_canAddItem(struct s_storage *stor, int32 idx, 
 		if (sd == nullptr)
 			return STORAGE_ADD_INVALID;
 		if (collection_db.find(items[idx].nameid) == nullptr) {
-			clif_displaymessage(sd->fd, "This item is not registered in the collection database.");
+			clif_displaymessage(sd->fd, "\xE4\xCD\xE0\xB7\xE7\xC1\xB9\xD5\xE9\xE4\xC1\xE8\xC1\xD5\xE3\xB9\xC3\xD2\xC2\xA1\xD2\xC3\x20\x43\x6F\x6C\x6C\x65\x63\x74\x69\x6F\x6E");
 			sd->state.collection_flag |= PCCOLLECTION_RELOAD;
 			return STORAGE_ADD_INVALID;
 		}
 		for (int32 i = 0; i < stor->max_amount; ++i) {
 			if (stor->u.items_storage[i].nameid == items[idx].nameid) {
-				clif_displaymessage(sd->fd, "This item is already in your collection.");
+				clif_displaymessage(sd->fd, "\xBD\xD2\xA1\xE4\xCD\xE0\xB7\xE7\xC1\xB9\xD5\xE9\xE4\xC7\xE9\xE3\xB9\x20\x43\x6F\x6C\x6C\x65\x63\x74\x69\x6F\x6E\x20\xE1\xC5\xE9\xC7");
 				sd->state.collection_flag |= PCCOLLECTION_RELOAD;
 				return STORAGE_ADD_INVALID;
 			}
@@ -316,7 +317,7 @@ static bool storage_collection_fee(map_session_data& sd, const s_storage& stor, 
 		return true;
 	const int64 cost = static_cast<int64>(deposit ? battle_config.collection_deposit_fee : battle_config.collection_withdraw_fee) * amount;
 	if (!chrif_isconnected() || cost < 0 || cost > MAX_ZENY || sd.status.zeny < cost) {
-		clif_displaymessage(sd.fd, "Collection unavailable or not enough Zeny for the transaction fee.");
+		clif_displaymessage(sd.fd, "\xE4\xC1\xE8\xCA\xD2\xC1\xD2\xC3\xB6\xB7\xD3\xC3\xD2\xC2\xA1\xD2\xC3\x20\x43\x6F\x6C\x6C\x65\x63\x74\x69\x6F\x6E\x20\xE4\xB4\xE9\x20\xCB\xC3\xD7\xCD\x20\x5A\x65\x6E\x79\x20\xE4\xC1\xE8\xBE\xCD\xCA\xD3\xCB\xC3\xD1\xBA\xA4\xE8\xD2\xB8\xC3\xC3\xC1\xE0\xB9\xD5\xC2\xC1");
 		return false;
 	}
 	if (charge && cost > 0)
@@ -347,7 +348,7 @@ static int32 storage_additem(map_session_data* sd, struct s_storage *stor, struc
 {
 	struct item_data *data;
 	int32 i;
-	const bool notify = !collection_deposit_view(*stor);
+	const bool notify = !collection_deposit_view(*stor) && !sd->collection_ui_active;
 
 	if( it->nameid == 0 || amount <= 0 )
 		return 1;
@@ -358,12 +359,12 @@ static int32 storage_additem(map_session_data* sd, struct s_storage *stor, struc
 		return 2;
 
 	if( !itemdb_canstore(it, pc_get_group_level(sd)) ) { // Check if item is storable. [Skotlex]
-		clif_displaymessage (sd->fd, msg_txt(sd,264));
+		clif_displaymessage(sd->fd, stor->stor_id == COLLECTION_STORAGE ? "\xE4\xCD\xE0\xB7\xE7\xC1\xB9\xD5\xE9\xE4\xC1\xE8\xCA\xD2\xC1\xD2\xC3\xB6\xBD\xD2\xA1\xE3\xB9\x20\x43\x6F\x6C\x6C\x65\x63\x74\x69\x6F\x6E\x20\xE4\xB4\xE9" : msg_txt(sd,264));
 		return 1;
 	}
 
 	if( (it->bound > BOUND_ACCOUNT) && !pc_can_give_bounded_items(sd) ) {
-		clif_displaymessage(sd->fd, msg_txt(sd,294));
+		clif_displaymessage(sd->fd, stor->stor_id == COLLECTION_STORAGE ? "\xE4\xC1\xE8\xCA\xD2\xC1\xD2\xC3\xB6\xBD\xD2\xA1\xE4\xCD\xE0\xB7\xE7\xC1\xB7\xD5\xE8\xBC\xD9\xA1\xC1\xD1\xB4\xBB\xC3\xD0\xE0\xC0\xB7\xB9\xD5\xE9\xE3\xB9\x20\x43\x6F\x6C\x6C\x65\x63\x74\x69\x6F\x6E\x20\xE4\xB4\xE9" : msg_txt(sd,294));
 		return 1;
 	}
 
@@ -426,11 +427,11 @@ int32 storage_delitem(map_session_data* sd, struct s_storage *stor, int32 index,
 			sd->state.collection_flag |= PCCOLLECTION_RECAL;
 		memset(&stor->u.items_storage[index],0,sizeof(stor->u.items_storage[0]));
 		stor->amount--;
-		if( sd->state.storage_flag == 1 || sd->state.storage_flag == 3 )
+		if( (sd->state.storage_flag == 1 || sd->state.storage_flag == 3) && !sd->collection_ui_active )
 			clif_updatestorageamount(*sd, stor->amount, stor->max_amount);
 	}
 
-	if( sd->state.storage_flag == 1 || sd->state.storage_flag == 3 )
+	if( (sd->state.storage_flag == 1 || sd->state.storage_flag == 3) && !sd->collection_ui_active )
 		clif_storageitemremoved( *sd, index, amount );
 
 	return 0;
@@ -471,7 +472,8 @@ void storage_storageadd(map_session_data* sd, struct s_storage *stor, int32 inde
 		}
 	}
 
-	clif_storageitemremoved( *sd, index, 0 );
+	if (!sd->collection_ui_active)
+		clif_storageitemremoved( *sd, index, 0 );
 	clif_dropitem( *sd, index, 0 );
 }
 
@@ -500,7 +502,8 @@ void storage_storageget(map_session_data *sd, struct s_storage *stor, int32 inde
 		storage_collection_finished(*sd, *stor, amount, false);
 	}
 	else {
-		clif_storageitemremoved( *sd, index, 0 );
+		if (!sd->collection_ui_active)
+			clif_storageitemremoved( *sd, index, 0 );
 		clif_additem(sd,0,0,flag);
 	}
 }
@@ -873,12 +876,12 @@ bool storage_guild_additem(map_session_data* sd, struct s_storage* stor, struct 
 		return false;
 
 	if (!itemdb_canguildstore(item_data, pc_get_group_level(sd)) || item_data->expire_time) { // Check if item is storable. [Skotlex]
-		clif_displaymessage (sd->fd, msg_txt(sd,264));
+		clif_displaymessage(sd->fd, stor->stor_id == COLLECTION_STORAGE ? "\xE4\xCD\xE0\xB7\xE7\xC1\xB9\xD5\xE9\xE4\xC1\xE8\xCA\xD2\xC1\xD2\xC3\xB6\xBD\xD2\xA1\xE3\xB9\x20\x43\x6F\x6C\x6C\x65\x63\x74\x69\x6F\x6E\x20\xE4\xB4\xE9" : msg_txt(sd,264));
 		return false;
 	}
 
 	if ((item_data->bound == BOUND_ACCOUNT || item_data->bound > BOUND_GUILD) && !pc_can_give_bounded_items(sd)) {
-		clif_displaymessage(sd->fd, msg_txt(sd,294));
+		clif_displaymessage(sd->fd, stor->stor_id == COLLECTION_STORAGE ? "\xE4\xC1\xE8\xCA\xD2\xC1\xD2\xC3\xB6\xBD\xD2\xA1\xE4\xCD\xE0\xB7\xE7\xC1\xB7\xD5\xE8\xBC\xD9\xA1\xC1\xD1\xB4\xBB\xC3\xD0\xE0\xC0\xB7\xB9\xD5\xE9\xE3\xB9\x20\x43\x6F\x6C\x6C\x65\x63\x74\x69\x6F\x6E\x20\xE4\xB4\xE9" : msg_txt(sd,294));
 		return false;
 	}
 
@@ -1248,6 +1251,13 @@ void storage_guild_storage_quit(map_session_data* sd, int32 flag)
  **/
 void storage_premiumStorage_open(map_session_data *sd) {
 	nullpo_retv(sd);
+	// Collection uses its own UI. Never emit the legacy Storage window, including
+	// duplicate/late replies after the pending UI request has already been consumed.
+	if (sd->premiumStorage.stor_id == COLLECTION_STORAGE) {
+		if (sd->collection_ui_requested)
+			collection_ui_loaded(*sd);
+		return;
+	}
 
 	sd->state.storage_flag = 3;
 	storage_sortitem(sd->premiumStorage.u.items_storage, ARRAYLENGTH(sd->premiumStorage.u.items_storage));
@@ -1327,6 +1337,7 @@ void storage_premiumStorage_close(map_session_data *sd) {
 	}
 	if (sd->state.collection_flag & (PCCOLLECTION_RELOAD | PCCOLLECTION_RECAL))
 		pc_collection_update(&sd->premiumStorage, *sd);
+	if(sd->collection_ui_active||sd->collection_ui_token)collection_ui_closed(*sd);
 }
 
 /**
@@ -1341,4 +1352,7 @@ void storage_premiumStorage_quit(map_session_data *sd) {
 		chrif_save(sd, CSAVE_INVENTORY|CSAVE_CART);
 	else
 		storage_premiumStorage_save(sd);
+	if(sd->collection_ui_active||sd->collection_ui_token)collection_ui_closed(*sd);
 }
+
+#include "collection_ui.inc"

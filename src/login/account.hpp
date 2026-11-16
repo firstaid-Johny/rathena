@@ -4,6 +4,8 @@
 #ifndef ACCOUNT_HPP
 #define ACCOUNT_HPP
 
+#include "loginmac.hpp"
+
 #include <common/cbasetypes.hpp>
 #include <common/mmo.hpp> // ACCOUNT_REG2_NUM, WEB_AUTH_TOKEN_LENGTH
 #include <config/core.hpp>
@@ -125,6 +127,9 @@ struct AccountDB {
 	/// @param refresh_token Whether or not to refresh the web auth token
 	/// @return true if successful
 	bool (*save)(AccountDB* self, const struct mmo_account* acc, bool refresh_token);
+
+	// Update audit columns only; unrelated account saves cannot overwrite them.
+	bool (*record_login_mac)(AccountDB* self, uint32 account_id, const LoginMac& mac);
 
 	/// Finds an account with account_id and copies it to acc.
 	///

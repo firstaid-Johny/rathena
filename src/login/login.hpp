@@ -4,6 +4,8 @@
 #ifndef LOGIN_HPP
 #define LOGIN_HPP
 
+#include "loginmac.hpp"
+
 #include <memory>
 
 #include <common/cbasetypes.hpp>
@@ -36,6 +38,8 @@ class LoginServer : public Core {
 
 ///Struct of 1 client connected to login-serv
 struct login_session_data {
+	LoginMac device_mac;
+	uint32 audit_account_id; // Matched account, even when its password is incorrect.
 	uint32 account_id;			///also GID
 	uint32 login_id1;
 	uint32 login_id2;

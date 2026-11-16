@@ -50,6 +50,7 @@
 #include "npc.hpp"
 #include "party.hpp"
 #include "pc.hpp"
+#include "collection_ui.hpp"
 #include "pc_groups.hpp"
 #include "pet.hpp"
 #include "quest.hpp"
@@ -4683,6 +4684,7 @@ ACMD_FUNC(reloadpcdb){
 		}
 		mapit_free(iter);
 	}
+	collection_ui_reload();
 	clif_displaymessage(fd, msg_txt(sd,257)); // Player database has been reloaded.
 
 	return 0;

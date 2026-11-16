@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "account.hpp"
+#include "loginmac_hash.hpp"
 
 #include <algorithm> //min / max
 #include <cstdlib>
@@ -56,6 +57,7 @@ static bool account_db_sql_enable_webtoken( AccountDB* self, const uint32 accoun
 static bool account_db_sql_disable_webtoken( AccountDB* self, const uint32 account_id );
 static bool account_db_sql_remove_webtokens( AccountDB* self );
 static bool account_db_sql_save(AccountDB* self, const struct mmo_account* acc, bool refresh_token);
+static bool account_db_sql_record_login_mac(AccountDB* self, uint32 account_id, const LoginMac& mac);
 static bool account_db_sql_load_num(AccountDB* self, struct mmo_account* acc, const uint32 account_id);
 static bool account_db_sql_load_str(AccountDB* self, struct mmo_account* acc, const char* userid);
 static AccountDBIterator* account_db_sql_iterator(AccountDB* self);
@@ -82,6 +84,7 @@ AccountDB* account_db_sql(void) {
 	db->vtable.get_property = &account_db_sql_get_property;
 	db->vtable.set_property = &account_db_sql_set_property;
 	db->vtable.save         = &account_db_sql_save;
+	db->vtable.record_login_mac = &account_db_sql_record_login_mac;
 	db->vtable.create       = &account_db_sql_create;
 	db->vtable.remove       = &account_db_sql_remove;
 	db->vtable.enable_webtoken = &account_db_sql_enable_webtoken;
@@ -366,6 +369,22 @@ static bool account_db_sql_remove(AccountDB* self, const uint32 account_id) {
  * @param acc: pointer of mmo_account to save
  * @return true if successful, false if something has failed
  */
+// Called only after all player-login acceptance checks have passed.
+static bool account_db_sql_record_login_mac(AccountDB* self, uint32 account_id, const LoginMac& mac){
+ auto* db = reinterpret_cast<AccountDB_SQL*>(self);
+ SqlStmt stmt{*db->accounts};
+ uint8 status=mac.status;uint16 packet=mac.packet;char token[65]{};if(!login_mac_hash_token(mac,token))status=3;
+ if(SQL_SUCCESS!=stmt.Prepare("UPDATE `%s` SET `last_mac`=?,`last_mac_status`=?,`last_mac_packet`=? WHERE `account_id`=?",db->account_db)
+  || SQL_SUCCESS!=stmt.BindParam(0,SQLDT_STRING,token,strnlen(token,64))
+  || SQL_SUCCESS!=stmt.BindParam(1,SQLDT_UINT8,&status,sizeof(status))
+  || SQL_SUCCESS!=stmt.BindParam(2,SQLDT_UINT16,&packet,sizeof(packet))
+  || SQL_SUCCESS!=stmt.BindParam(3,SQLDT_UINT32,&account_id,sizeof(account_id))
+  || SQL_SUCCESS!=stmt.Execute()){
+  SqlStmt_ShowDebug(stmt);return false;
+ }
+ return true;
+}
+
 static bool account_db_sql_save(AccountDB* self, const struct mmo_account* acc, bool refresh_token) {
 	AccountDB_SQL* db = (AccountDB_SQL*)self;
 	return mmo_auth_tosql(db, acc, false, refresh_token);

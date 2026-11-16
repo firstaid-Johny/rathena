@@ -32,6 +32,7 @@
 #include "quest.hpp"
 #include "status.hpp"
 #include "storage.hpp"
+#include "collection_ui.hpp"
 
 /// Received packet Lengths from inter-server
 static const int32 packet_len_table[] = {
@@ -3443,11 +3444,20 @@ static bool intif_parse_StorageReceived(int32 fd)
 		return false;
 	}
 
+	// Validate before reading stor_id/state or replacing any cache.
+	if (RFIFOW(fd, 2) != 10 + sz_stor) {
+		ShowError("intif_parse_StorageReceived: invalid storage packet size (AID: %d)\n", account_id);
+		return false;
+	}
+
 	if (!RFIFOB(fd, 9)) {
 		if (type == TABLE_STORAGE && RFIFOW(fd, 2) - 10 == sz_stor) {
 			const s_storage* failed = reinterpret_cast<const s_storage*>(RFIFOP(fd, 10));
-			if (failed->stor_id == COLLECTION_STORAGE && !failed->state.get && !failed->state.put) {
-				sd->state.collection_flag &= ~PCCOLLECTION_LOAD;
+			if (failed->stor_id == COLLECTION_STORAGE) {
+				if (!failed->state.get && !failed->state.put)
+					sd->state.collection_flag &= ~PCCOLLECTION_LOAD;
+				else if (sd->collection_ui_requested)
+					collection_ui_closed(*sd);
 			}
 		}
 		ShowError("intif_parse_StorageReceived: Failed to load! (AID: %d, type: %d)\n", account_id, type);
@@ -3455,13 +3465,18 @@ static bool intif_parse_StorageReceived(int32 fd)
 	}
 
 	p = (struct s_storage *)RFIFOP(fd,10);
-	// Background collection reads must not replace an open premium storage cache.
-	if (type == TABLE_STORAGE && RFIFOW(fd, 2) - 10 == sz_stor &&
-		p->stor_id == COLLECTION_STORAGE && !p->state.get && !p->state.put &&
-		(sd->state.collection_flag & PCCOLLECTION_LOAD)) {
+	// STOR_MODE_NONE is a background read even if its load flag was cleared.
+	// Late/duplicate replies must neither open Storage nor overwrite a newer cache.
+	if (type == TABLE_STORAGE && p->stor_id == COLLECTION_STORAGE &&
+		!p->state.get && !p->state.put) {
 		sd->state.collection_flag &= ~PCCOLLECTION_LOAD;
 		sd->state.collection_flag |= PCCOLLECTION_RECAL;
-		pc_collection_update(p, *sd);
+		s_storage* source = p;
+		if (sd->premiumStorage.stor_id == COLLECTION_STORAGE &&
+			(sd->premiumStorage.dirty || sd->premiumStorage.status ||
+			 sd->collection_ui_active || sd->collection_ui_token))
+			source = &sd->premiumStorage;
+		pc_collection_update(source, *sd);
 		return true;
 	}
 

@@ -3,6 +3,7 @@
 
 #pragma warning(disable:4800)
 #include "login.hpp"
+#include "loginmac_hash.hpp"
 
 #include <cstdlib>
 #include <cstring>
@@ -294,6 +295,7 @@ int32 login_mmo_auth_new(const char* userid, const char* pass, const char sex, c
  *	x: acc state (TODO document me deeper)
  */
 int32 login_mmo_auth(struct login_session_data* sd, bool isServer) {
+	sd->audit_account_id = 0;
 	struct mmo_account acc;
 
 	char ip[16];
@@ -346,6 +348,8 @@ int32 login_mmo_auth(struct login_session_data* sd, bool isServer) {
 		ShowNotice("Unknown account (account: %s, ip: %s)\n", sd->userid, ip);
 		return 0; // 0 = Unregistered ID
 	}
+
+	sd->audit_account_id = acc.account_id;
 
 	if( !isServer && sex_str2num( acc.sex ) == SEX_SERVER ){
 		ShowWarning( "Connection refused: ip %s tried to log into server account '%s'\n", ip, sd->userid );
@@ -862,6 +866,10 @@ bool LoginServer::initialize( int32 argc, char* argv[] ){
 	cli_get_options(argc,argv);
 
 	login_config_read(LOGIN_CONF_NAME, true);
+	if (!login_mac_hash_init("conf/import/login_mac_audit.key")) {
+		ShowFatalError("Cannot initialize MAC audit HMAC key: conf/import/login_mac_audit.key\n");
+		return false;
+	}
 	msg_config_read(LOGIN_MSG_CONF_NAME);
 	login_lan_config_read(LAN_CONF_NAME);
 	//end config

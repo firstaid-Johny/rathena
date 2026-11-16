@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "pc.hpp"
+#include "collection_ui.hpp"
 
 #include <cmath>
 #include <cstdlib>
@@ -405,6 +406,7 @@ uint64 CollectionDatabase::parseBodyNode(const ryml::NodeRef& node) {
 		this->invalidWarning(node["Script"], "Invalid or empty collection script for item %u.\n", id);
 		return 0;
 	}
+	entry->display_bonuses=collection_ui_describe(source);
 	this->put(id, entry);
 	return 1;
 }

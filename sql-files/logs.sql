@@ -99,11 +99,17 @@ CREATE TABLE IF NOT EXISTS `feedinglog` (
 --
 
 CREATE TABLE IF NOT EXISTS `loginlog` (
+  `account_id` int(10) unsigned NOT NULL default '0',
+  `mac` varchar(64) NOT NULL default '',
+  `mac_status` tinyint(3) unsigned NOT NULL default '0',
+  `login_packet` smallint(5) unsigned NOT NULL default '0',
   `time` datetime NOT NULL,
   `ip` varchar(15) NOT NULL default '',
   `user` varchar(23) NOT NULL default '',
   `rcode` tinyint(4) NOT NULL default '0',
   `log` varchar(255) NOT NULL default '',
+  INDEX `loginlog_account_time` (`account_id`,`time`),
+  INDEX `loginlog_mac_time` (`mac`,`time`),
   INDEX (`ip`)
 ) ENGINE=MyISAM ;
 

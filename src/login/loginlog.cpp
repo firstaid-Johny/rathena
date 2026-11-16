@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "loginlog.hpp"
+#include "loginmac_hash.hpp"
 
 #include <cstdlib> // exit
 #include <string>
@@ -60,7 +61,9 @@ unsigned long loginlog_failedattempts(uint32 ip, uint32 minutes) {
  * @param rcode:
  * @param message:
  */
-void login_log(uint32 ip, const char* username, int32 rcode, const char* message) {
+void login_log(uint32 ip, const char* username, int32 rcode, const char* message, uint32 account_id, const LoginMac* mac) {
+	char esc_mac[129] = {};
+	char token[65] = {};uint8 status=mac?mac->status:0;
 	char esc_username[NAME_LENGTH*2+1];
 	char esc_message[255*2+1];
 	int32 retcode;
@@ -68,12 +71,13 @@ void login_log(uint32 ip, const char* username, int32 rcode, const char* message
 	if( !enabled )
 		return;
 
+	if(mac){if(!login_mac_hash_token(*mac,token))status=3;Sql_EscapeStringLen(sql_handle,esc_mac,token,strnlen(token,64));}
 	Sql_EscapeStringLen(sql_handle, esc_username, username, strnlen(username, NAME_LENGTH));
 	Sql_EscapeStringLen(sql_handle, esc_message, message, strnlen(message, 255));
 
 	retcode = Sql_Query(sql_handle,
-		"INSERT INTO `%s`(`time`,`ip`,`user`,`rcode`,`log`) VALUES (NOW(), '%s', '%s', '%d', '%s')",
-		log_login_db.c_str(), ip2str(ip,nullptr), esc_username, rcode, esc_message);
+		"INSERT INTO `%s`(`time`,`ip`,`user`,`rcode`,`log`,`account_id`,`mac`,`mac_status`,`login_packet`) VALUES (NOW(), '%s', '%s', '%d', '%s', '%u', '%s', '%u', '%u')",
+		log_login_db.c_str(), ip2str(ip,nullptr), esc_username, rcode, esc_message, account_id, esc_mac, status, mac?mac->packet:0);
 
 	if( retcode != SQL_SUCCESS )
 		Sql_ShowDebug(sql_handle);

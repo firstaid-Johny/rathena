@@ -4968,6 +4968,7 @@ void clif_storageitemremoved( const map_session_data& sd, uint16 index, uint32 a
 /// Closes storage.
 /// 00f8 (ZC_CLOSE_STORE)
 void clif_storageclose( const map_session_data& sd ){
+	if(sd.collection_ui_active)return;
 	PACKET_ZC_CLOSE_STORE packet{};
 
 	packet.packetType = HEADER_ZC_CLOSE_STORE;
