@@ -161,3 +161,6 @@ generated
 # Local Hat Effect documentation
 /doc/hat_effect_*
 /doc/ros_spirit_colors.txt
+
+# Private MAC audit HMAC key (retain separately across deployments)
+/conf/import/login_mac_audit.key
