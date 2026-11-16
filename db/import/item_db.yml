@@ -96,6 +96,15 @@ Header:
 
 Body:
 
+  - Id: 6635
+    AegisName: Blacksmith_Blessing
+    Name: Blacksmith Blessing
+    Type: Etc
+    Buy: 20
+    Flags:
+      BuyingStore: true
+    Trade:
+      NoDrop: true
   # Consumables and materials: NPC sell price overrides.
   - Id: 501    # Red Potion
     Sell: 1

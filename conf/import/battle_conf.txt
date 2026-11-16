@@ -125,3 +125,7 @@ pet_zero_intimacy_runaway: 0
 // pet_owner_death_intimacy_loss: 1
 // pet_zero_intimacy_runaway: 0
 // ไม่มีการเพิ่ม Timer หรือ Loop ใหม่ และไม่แก้เงื่อนไข Loyal ของโบนัส Pet
+
+// Emotion Expansion (PR 10105): require account pack ownership for cash emotions.
+// Client 2023-07-05 or later. Reload with @reloadbattleconf.
+emotion_cash_check: yes
