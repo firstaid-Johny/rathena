@@ -817,6 +817,9 @@ int8 skill_isCopyable(map_session_data *sd, uint16 skill_id) {
  * @author [MouseJstr]
  */
 bool skill_isNotOk( uint16 skill_id, map_session_data& sd ){
+	const auto* current_map = map_getmapdata(sd.m);
+	if (current_map && current_map->getMapFlag(MF_UNARMED))
+		return true;
 	if (pc_has_permission(&sd,PC_PERM_SKILL_UNCONDITIONAL))
 		return false; // can do any damn thing they want
 

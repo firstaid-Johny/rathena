@@ -16,3 +16,5 @@
 //
 //mymap	1250
 //mymap-2
+
+mon_raid	1296

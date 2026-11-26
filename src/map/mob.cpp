@@ -5940,7 +5940,23 @@ uint64 MobAvailDatabase::parseBodyNode(const ryml::NodeRef& node) {
 		return 0;
 	}
 
-	if (this->nodeExists(node, "Sprite")) {
+	if (this->nodeExists(node, "SpriteId")) {
+		uint16 sprite_id;
+		if (this->nodeExists(node, "Sprite")) {
+			this->invalidWarning(node, "Specify either Sprite or SpriteId.\n");
+			return 0;
+		}
+		if (!this->asUInt16(node, "SpriteId", sprite_id))
+			return 0;
+		// Client sprite IDs need not be enabled as monsters in the current game mode.
+		if (!((sprite_id > MIN_MOB_DB && sprite_id < MAX_MOB_DB) ||
+			(sprite_id > MIN_MOB_DB2 && sprite_id < MAX_MOB_DB2))) {
+			this->invalidWarning(node["SpriteId"], "Invalid monster sprite ID %hu.\n", sprite_id);
+			return 0;
+		}
+		mob->vd.look[LOOK_BASE] = sprite_id;
+		mob->vd.look[LOOK_BODY2] = sprite_id;
+	} else if (this->nodeExists(node, "Sprite")) {
 		std::string sprite;
 
 		if (!this->asString(node, "Sprite", sprite))
@@ -5967,7 +5983,7 @@ uint64 MobAvailDatabase::parseBodyNode(const ryml::NodeRef& node) {
 		mob->vd.look[LOOK_BASE] = static_cast<int32>( constant );
 		mob->vd.look[LOOK_BODY2] = static_cast<int32>( constant );
 	} else {
-		this->invalidWarning(node["Sprite"], "Sprite is missing.\n");
+		this->invalidWarning(node, "Sprite or SpriteId is required.\n");
 		return 0;
 	}
 

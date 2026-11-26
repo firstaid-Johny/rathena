@@ -1314,3 +1314,46 @@ Body:
       NoGuildStorage: true
       NoMail: true
       NoAuction: true
+
+  # Monster Raid Dungeon
+  - Id: 120014
+    AegisName: NT_Raid_White_Potion
+    Name: "[NT] White Potion"
+    Type: Healing
+    Weight: 150
+    Trade:
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoGuildStorage: true
+    Script: |
+      itemheal rand(325,405),0;
+  - Id: 120015
+    AegisName: NT_Raid_Blue_Potion
+    Name: "[NT] Blue Potion"
+    Type: Healing
+    Weight: 150
+    Trade:
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoGuildStorage: true
+    Script: |
+      itemheal 0,rand(40,60);
+  - Id: 120016
+    AegisName: NT_Raid_Bubble_Gum
+    Name: "[NT] Bubble Gum 50%"
+    Type: Usable
+    Weight: 10
+    Flags:
+      DropEffect: GREEN_PILLAR
+    Delay:
+      Duration: 60000
+      Status: Reuse_Limit_D
+    Trade:
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoGuildStorage: true
+    Script: |
+      sc_start SC_ITEMBOOST,1800000,50;

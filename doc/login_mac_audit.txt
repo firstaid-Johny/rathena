@@ -105,7 +105,8 @@ Login Device Audit — MAC แบบ HMAC-SHA-256
 
 Client และขอบเขตข้อมูล
 
-    ใช้ ItemCraftUI.dll และ LoginDeviceAudit.dll เดิม ไม่ต้องแก้ Client/EXE
+    ใช้โมดูล Device Audit ภายใน FirstAidUI.dll ตาม doc/firstaid_ui.txt
+    กุญแจ HMAC และการแฮชคงอยู่ฝั่ง Login Server
     Client ยังคงส่ง MAC ในช่องของแพ็กเก็ต Login เดิม
     เซิร์ฟเวอร์ใช้ MAC ในหน่วยความจำเพื่อตรวจรูปแบบและสร้างแฮชก่อนเขียน SQL
     งานนี้ป้องกันการเก็บ MAC จริงในฐานข้อมูล ไม่ได้เปลี่ยนการเข้ารหัสเครือข่าย

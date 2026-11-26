@@ -1,0 +1,354 @@
+prontera,162,174,4	script	Temple of Elements::Monster Raid Dungeon	4_M_KNIGHT_BLACK,{
+	mes "[Temple of Elements]";
+	if (getgmlevel() >= .MinGMLevel && !.Phase) {
+		mes "GM สามารถเปิดรอบทดสอบนอกเวลาได้";
+		next;
+		if (select("เปิดรอบทดสอบ:ยกเลิก") != 1) close;
+		if (!callsub(S_OpenRound, 1, gettimetick(2) + 600)) {
+			mes "เปิดรอบทดสอบไม่ได้ หรือมีรอบอื่นเริ่มแล้ว";
+			close;
+		}
+		mes "เปิดรอบทดสอบแล้ว กรุณาคุยกับ NPC อีกครั้งเพื่อเข้า Raid";
+		mes "เมื่อเข้าไปแล้ว ให้ GM คุยกับ Raid Test Guide เพื่อเลือกช่วงที่ต้องการทดสอบ";
+		close;
+	}
+	if (.Phase != .Admission || gettimetick(2) >= .AdmissionEnd) {
+		mes "เปิดรับผู้เล่นทุกวัน เวลา 20:00-20:10 น.";
+		close;
+	}
+	if (BaseLevel < 50) {
+		mes "ต้องมี Base Level 50 ขึ้นไป";
+		close;
+	}
+	mes "เข้าร่วมได้สูงสุด " + .MaxPlayers + " ตัวละคร";
+	if (.TestRound)
+		mes "รอบทดสอบจะเริ่มเมื่อ GM เลือกช่วงภายในดันเจี้ยน";
+	else
+		mes "เริ่มด่าน Easy เวลา 20:10 น.";
+	.@round = $@MonsterRaidRoundSerial;
+	next;
+	if (select("เข้าดันเจี้ยน:ยกเลิก") != 1) close;
+	// Check again after the menu, which may have been left open past the deadline.
+	if (.@round != $@MonsterRaidRoundSerial || .Phase != .Admission || gettimetick(2) >= .AdmissionEnd) {
+		mes "ขณะนี้ปิดรับผู้เล่นหรือกำลังเตรียมดันเจี้ยน";
+		close;
+	}
+	if (BaseLevel < 50 || isdead()) close;
+	.@cid = getcharid(0);
+	.@slot = inarray(.Joined[0], .@cid);
+	.@count = getarraysize(.Joined);
+	if (.@slot < 0) {
+		if (.@count >= .MaxPlayers) {
+			mes "รอบนี้มีผู้เข้าร่วมครบ " + .MaxPlayers + " ตัวละครแล้ว";
+			close;
+		}
+		.Joined[.@count] = .@cid;
+	} else if (.Eliminated[.@slot]) {
+		mes "คุณถูกนำออกจากดันเจี้ยนในรอบนี้แล้ว";
+		close;
+	}
+	close2;
+	warp .RaidMap$, 63, 98;
+	end;
+
+OnPCLoadMapEvent:
+	if (.RaidMap$ == "" || strcharinfo(3) != .RaidMap$) end;
+	.@slot = inarray(.Joined[0], getcharid(0));
+	// A missing registration has index -1. Guard the array access separately.
+	.@eliminated = 0;
+	if (.@slot >= 0) .@eliminated = .Eliminated[.@slot];
+	if (!.Phase || BaseLevel < 50 || .@slot < 0 || .@eliminated) {
+		warp "SavePoint", 0, 0;
+		end;
+	}
+	if (.Phase == .BoxPrep || .Phase == .Boxes) callsub S_StripWeapons;
+	end;
+
+OnPCDieEvent:
+	if (!.Phase || strcharinfo(3) != .RaidMap$) end;
+	@MonsterRaidDeathRound = $@MonsterRaidRoundSerial;
+	@MonsterRaidDeathDeadline = gettimetick(0) + 10000;
+	deltimer strnpcinfo(3) + "::OnRaidDeathTimeout";
+	dispbottom "มีเวลา 10 วินาทีให้ผู้เล่นคนอื่นชุบชีวิต";
+	callsub S_DeathCountdown;
+	end;
+
+OnRaidDeathTimeout:
+	// Discard any pending tick of the same event before scheduling the next one.
+	deltimer strnpcinfo(3) + "::OnRaidDeathTimeout";
+	callsub S_DeathCountdown;
+	end;
+
+S_DeathCountdown:
+	if (!.Phase || @MonsterRaidDeathRound != $@MonsterRaidRoundSerial ||
+		strcharinfo(3) != .RaidMap$ || !isdead()) {
+		@MonsterRaidDeathDeadline = 0;
+		return;
+	}
+	if (!@MonsterRaidDeathDeadline) return;
+
+	.@remaining = @MonsterRaidDeathDeadline - gettimetick(0);
+	if (.@remaining > 0) {
+		.@seconds = (.@remaining + 999) / 1000;
+		unittalk getcharid(3), "เหลือเวลาชุบชีวิต " + .@seconds + " วิ";
+		// Align each update to the original deadline so late ticks do not extend it.
+		addtimer .@remaining - (.@seconds - 1) * 1000, strnpcinfo(3) + "::OnRaidDeathTimeout";
+		return;
+	}
+
+	@MonsterRaidDeathDeadline = 0;
+	.@slot = inarray(.Joined[0], getcharid(0));
+	if (.@slot >= 0) .Eliminated[.@slot] = 1;
+	dispbottom "ครบเวลาชุบชีวิตแล้ว ระบบนำคุณออกจาก Temple of Elements";
+	warp "SavePoint", 0, 0;
+	return;
+
+OnTimer1000:
+	initnpctimer;
+	.@now = gettimetick(2);
+	.@hour = gettime(DT_HOUR);
+	.@minute = gettime(DT_MINUTE);
+	.@day = gettime(DT_YEAR) * 1000 + gettime(DT_DAYOFYEAR);
+	if (.Phase && .@hour == 20 && .@minute < 10 && $MonsterRaidLastDay != .@day)
+		callsub S_Finish;
+	if (!.Phase) {
+		if (.@hour != 20 || .@minute >= 10 || $MonsterRaidLastDay == .@day) end;
+		$MonsterRaidLastDay = .@day;
+		if (!callsub(S_OpenRound, 0, .@now + (10 - .@minute) * 60 - gettime(DT_SECOND))) {
+			debugmes "[Temple of Elements] Raid map unavailable.";
+			end;
+		}
+	}
+	if (.Phase == .Admission) {
+		if (.@now < .AdmissionEnd) end;
+		if (.TestRound || getmapusers(.RaidMap$) <= 0)
+			callsub S_Finish;
+		else
+			callsub S_StartEasy;
+		end;
+	}
+	if (getmapusers(.RaidMap$) <= 0) {
+		callsub S_Finish;
+		end;
+	}
+
+	switch (.Phase) {
+	case 2: // Fighting
+		if (mobcount(.RaidMap$, "all", 31850, 31864) != 0) end;
+		if (.Wave < 3) {
+			.Phase = .BetweenWaves;
+			.Deadline = .@now + 15;
+			mapannounce .RaidMap$, "[Temple of Elements] กำจัดมอนสเตอร์ครบแล้ว เตรียมเข้าด่านถัดไปใน 15 วินาที", bc_map;
+			end;
+		}
+		callsub S_PrepareBoxes;
+		end;
+
+	case 3: // Between waves
+		if (.@now >= .Deadline) {
+			++.Wave;
+			callsub S_SpawnWave;
+		}
+		end;
+
+	case 4: // Box preparation
+		if (.@now < .Deadline) end;
+		areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", 31864, 100;
+		if (mobcount(.RaidMap$, "all", 31850, 31864) != 100) {
+			callsub S_SpawnFailed;
+			end;
+		}
+		.Phase = .Boxes;
+		.Deadline = .@now + 120;
+		mapannounce .RaidMap$, "[Temple of Elements] กล่อง 100 ใบปรากฏแล้ว มีเวลา 2 นาทีในการตีและเก็บไอเท็ม", bc_map;
+		end;
+
+	case 5: // Allow looting until the deadline, even if all boxes break early.
+		if (.@now < .Deadline) end;
+		mapannounce .RaidMap$, "[Temple of Elements] หมดเวลาเก็บรางวัลแล้ว", bc_map;
+		callsub S_Finish;
+		end;
+	}
+	end;
+
+OnTestEasy:
+	callsub S_StartTestStage, 1;
+	end;
+
+OnTestNormal:
+	callsub S_StartTestStage, 2;
+	end;
+
+OnTestHard:
+	callsub S_StartTestStage, 3;
+	end;
+
+OnTestBoxes:
+	callsub S_StartTestStage, 4;
+	end;
+
+S_StartTestStage:
+	if (!.TestRound || .Phase != .Admission ||
+		gettimetick(2) >= .AdmissionEnd || getmapusers(.RaidMap$) <= 0) return;
+	.@stage = getarg(0);
+	if (.@stage == 4) {
+		callsub S_PrepareBoxes;
+		return;
+	}
+	.Wave = .@stage;
+	callsub S_SpawnWave;
+	return;
+
+S_PrepareBoxes:
+	setmapflag .RaidMap$, MF_UNARMED;
+	setmapflag .RaidMap$, MF_NOSKILL;
+	setmapflag .RaidMap$, MF_NOITEMCONSUMPTION;
+	.Phase = .BoxPrep;
+	.Deadline = gettimetick(2) + 20;
+	.@count = getmapunits(BL_PC, .RaidMap$, .@players[0]);
+	for (.@i = 0; .@i < .@count; ++.@i) {
+		if (!attachrid(.@players[.@i])) continue;
+		callsub S_StripWeapons;
+		detachrid;
+	}
+	mapannounce .RaidMap$, "[Temple of Elements] กล่องจะปรากฏใน 20 วินาที เตรียมตีด้วยมือเปล่า", bc_map;
+	return;
+
+S_OpenRound:
+	if (.Phase || getmapusers(.RaidMap$) < 0) return 0;
+	callsub S_ClearMap;
+	++$@MonsterRaidRoundSerial;
+	.TestRound = getarg(0);
+	.AdmissionEnd = getarg(1);
+	.Phase = .Admission;
+	if (.TestRound)
+		enablenpc "Raid Test Guide";
+	else
+		announce "[Temple of Elements] เปิดรับผู้เล่น Base Level 50 ขึ้นไป ที่ Prontera (159,182) ถึง 20:10 น.", bc_all;
+	return 1;
+
+S_StartEasy:
+	.Wave = 1;
+	callsub S_SpawnWave;
+	return;
+
+S_SpawnWave:
+	// Balanced populations, plus four separate minibosses during Hard.
+	switch (.Wave) {
+	case 1:
+		areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", 31850, 34;
+		areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", 31851, 33;
+		areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", 31852, 33;
+		break;
+	case 2:
+		areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", 31853, 34;
+		areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", 31854, 33;
+		areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", 31855, 33;
+		break;
+	case 3:
+		for (.@mob = 31856; .@mob <= 31859; ++.@mob)
+			areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", .@mob, 25;
+		for (.@mob = 31860; .@mob <= 31863; ++.@mob)
+			areamonster .RaidMap$, 35, 84, 95, 126, "--ja--", .@mob, 1;
+		break;
+	}
+	if (mobcount(.RaidMap$, "all", 31850, 31864) != (.Wave == 3 ? 104 : 100)) {
+		callsub S_SpawnFailed;
+		return;
+	}
+	.Phase = .Fighting;
+	mapannounce .RaidMap$, "[Temple of Elements] เริ่มด่าน " + .WaveName$[.Wave - 1], bc_map;
+	return;
+
+S_StripWeapons:
+	.@weapon = getequipid(EQI_HAND_R);
+	if (.@weapon > 0 && getiteminfo(.@weapon, ITEMINFO_TYPE) == IT_WEAPON) unequip EQI_HAND_R;
+	.@weapon = getequipid(EQI_HAND_L);
+	if (.@weapon > 0 && getiteminfo(.@weapon, ITEMINFO_TYPE) == IT_WEAPON) unequip EQI_HAND_L;
+	return;
+
+S_SpawnFailed:
+	mapannounce .RaidMap$, "[Temple of Elements] สร้างมอนสเตอร์หรือกล่องไม่ครบ ระบบยกเลิกรอบนี้", bc_map;
+	debugmes "[Temple of Elements] Spawn count mismatch.";
+	callsub S_Finish;
+	return;
+
+S_Finish:
+	.Phase = 0;
+	.TestRound = 0;
+	disablenpc "Raid Test Guide";
+	deletearray .Joined[0], getarraysize(.Joined);
+	deletearray .Eliminated[0], getarraysize(.Eliminated);
+	callsub S_ClearMap;
+	return;
+
+S_ClearMap:
+	// The map stays loaded. Remove survivors and loot before the next round.
+	mapwarp .RaidMap$, "prontera", 159, 181;
+	setmapflag .RaidMap$, MF_NOMOBLOOT;
+	setmapflag .RaidMap$, MF_NOMVPLOOT;
+	killmonsterall .RaidMap$;
+	cleanmap .RaidMap$;
+	removemapflag .RaidMap$, MF_NOMOBLOOT;
+	removemapflag .RaidMap$, MF_NOMVPLOOT;
+	removemapflag .RaidMap$, MF_UNARMED;
+	removemapflag .RaidMap$, MF_NOSKILL;
+	removemapflag .RaidMap$, MF_NOITEMCONSUMPTION;
+	return;
+
+OnInit:
+	waitingroom "Temple of Elements",0;
+	.RaidMap$ = "mon_raid";
+	.MinGMLevel = 99;
+	.MaxPlayers = 300;
+	.Admission = 1;
+	.Fighting = 2;
+	.BetweenWaves = 3;
+	.BoxPrep = 4;
+	.Boxes = 5;
+	setarray .WaveName$[0], "Easy", "Normal", "Hard";
+	if (getmapusers(.RaidMap$) < 0) {
+		debugmes "[Temple of Elements] mon_raid is not loaded.";
+		end;
+	}
+	setmapflag .RaidMap$, MF_LOADEVENT;
+	setmapflag .RaidMap$, MF_NOWARPTO;
+	setmapflag .RaidMap$, MF_NOBRANCH;
+	setmapflag .RaidMap$, MF_NOMEMO;
+	setmapflag .RaidMap$, MF_NOTELEPORT;
+	setmapflag .RaidMap$, MF_NOPENALTY;
+	setmapflag .RaidMap$, MF_NODROP;
+	setmapflag .RaidMap$, MF_NOSAVE;
+	callsub S_Finish;
+	initnpctimer;
+	end;
+}
+
+mon_raid,63,100,4	script	Raid Test Guide	4_M_KNIGHT_BLACK,{
+	if (getgmlevel() < getvariableofnpc(.MinGMLevel, "Monster Raid Dungeon")) end;
+	.@controller$ = "Monster Raid Dungeon";
+	.@map$ = strcharinfo(3);
+	.@round = $@MonsterRaidRoundSerial;
+	mes "[Raid Test Guide]";
+	if (.@map$ != getvariableofnpc(.RaidMap$, .@controller$) ||
+		!getvariableofnpc(.TestRound, .@controller$) ||
+		getvariableofnpc(.Phase, .@controller$) != getvariableofnpc(.Admission, .@controller$) ||
+		gettimetick(2) >= getvariableofnpc(.AdmissionEnd, .@controller$)) {
+		mes "รอบนี้เริ่มไปแล้วหรือหมดเวลารับผู้เล่น";
+		close;
+	}
+	mes "เลือกช่วงที่ต้องการทดสอบ ระบบจะปิดรับผู้เล่นเพิ่มเมื่อเริ่ม";
+	next;
+	.@choice = select("เริ่ม Easy:เริ่ม Normal:เริ่ม Hard:ทดสอบช่วงกล่อง:ยกเลิก");
+	if (.@choice == 5) close;
+	setarray .@events$[0], "OnTestEasy", "OnTestNormal", "OnTestHard", "OnTestBoxes";
+	if (getgmlevel() < getvariableofnpc(.MinGMLevel, "Monster Raid Dungeon") ||
+		.@round != $@MonsterRaidRoundSerial || strcharinfo(3) != .@map$ ||
+		.@map$ != getvariableofnpc(.RaidMap$, .@controller$) ||
+		!getvariableofnpc(.TestRound, .@controller$) ||
+		getvariableofnpc(.Phase, .@controller$) != getvariableofnpc(.Admission, .@controller$) ||
+		gettimetick(2) >= getvariableofnpc(.AdmissionEnd, .@controller$)) close;
+	close2;
+	donpcevent .@controller$ + "::" + .@events$[.@choice - 1];
+	end;
+}

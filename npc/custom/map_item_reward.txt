@@ -1,0 +1,244 @@
+prontera,162,171,4	script	กิจกรรมถ่ายรูป::Map Item Reward	4_M_01,{
+	mes "[กิจกรรมถ่ายรูป]";
+	if (.PortalAt && gettimetick(2) >= .PortalAt && gettimetick(2) < .RewardAt) {
+		mes "เปิดวาร์ปไปยังแผนที่ " + $MapRewardMap$ + ".";
+		mes "เลเวลพื้นฐานขั้นต่ำ: " + $MapRewardLevel;
+		mes "เมื่อถึงแผนที่แล้ว ให้ตั้งห้องแชตของตัวเองเพื่อรับสิทธิ์";
+		if (getgmlevel() < .MinGMLevel) {
+			if (select("เข้าร่วมกิจกรรม:ยกเลิก") == 1) goto L_Enter;
+			close;
+		}
+		switch (select("เข้าร่วมกิจกรรม:ตั้งค่ากิจกรรม (GM):ยกเลิก")) {
+			case 1: goto L_Enter;
+			case 3: close;
+		}
+	} else if (getgmlevel() < .MinGMLevel) {
+		mes "ขณะนี้วาร์ปกิจกรรมยังไม่เปิด";
+		close;
+	}
+
+L_Settings:
+	mes "แผนที่: " + $MapRewardMap$ + " (" + $MapRewardX + ", " + $MapRewardY + ")";
+	mes "เลเวลพื้นฐานขั้นต่ำ: " + $MapRewardLevel;
+	mes "เวลาเปิดวาร์ปประจำวัน: " + sprintf("%02d:%02d", $MapRewardHour, $MapRewardMinute)
+		+ ($MapRewardAuto ? " (เปิดอัตโนมัติ)" : " (ปิดอัตโนมัติ)");
+	mes "จำนวนชนิดไอเท็มรางวัล: " + getarraysize($MapRewardId);
+	if (.PortalAt) {
+		mes "กำลังจัดกิจกรรม แก้ไขการตั้งค่าได้หลังจบรอบ";
+		close;
+	}
+	.@revision = .ConfigRevision;
+	next;
+	switch (select("ตั้งแผนที่และพิกัดวาร์ป:ตั้งเลเวลพื้นฐานขั้นต่ำ:จัดการไอเท็มรางวัล:ตั้งเวลาเปิดวาร์ปประจำวัน:เปิดหรือปิดกิจกรรมอัตโนมัติ:เริ่มรอบกิจกรรม:ปิด")) {
+	case 1:
+		mes "กรอกชื่อแผนที่ที่จะจัดกิจกรรม";
+		if (input(.@map$, 1, 15) || getmapusers(.@map$) < 0) {
+			mes "ไม่พบแผนที่นี้ใน map-server";
+			close;
+		}
+		mes "กรอกพิกัด X ของจุดวาร์ป";
+		if (input(.@x, 1, 32767)) close;
+		mes "กรอกพิกัด Y ของจุดวาร์ป";
+		if (input(.@y, 1, 32767)) close;
+		if (!checkcell(.@map$, .@x, .@y, cell_chkpass)) {
+			mes "จุดนี้เดินไม่ได้ กรุณาเลือกพิกัดใหม่";
+			close;
+		}
+		if (!callsub(S_CanSave, .@revision)) close;
+		$MapRewardMap$ = .@map$;
+		$MapRewardX = .@x;
+		$MapRewardY = .@y;
+		break;
+	case 2:
+		mes "กรอกเลเวลพื้นฐานขั้นต่ำ";
+		if (input(.@level, 1, MAX_LEVEL)) close;
+		if (!callsub(S_CanSave, .@revision)) close;
+		$MapRewardLevel = .@level;
+		break;
+	case 3:
+		goto L_Rewards;
+	case 4:
+		mes "กรอกชั่วโมงที่ต้องการเปิดวาร์ป (0-23)";
+		if (input(.@hour, 0, 23)) close;
+		mes "กรอกนาที (0-59)";
+		if (input(.@minute, 0, 59)) close;
+		if (!callsub(S_CanSave, .@revision)) close;
+		$MapRewardHour = .@hour;
+		$MapRewardMinute = .@minute;
+		break;
+	case 5:
+		if (!callsub(S_CanSave, .@revision)) close;
+		if (!$MapRewardAuto && !callsub(S_Ready)) {
+			mes "ตั้งพิกัดวาร์ปที่เดินได้และเพิ่มไอเท็มรางวัลอย่างน้อย 1 ชนิดก่อน";
+			close;
+		}
+		$MapRewardAuto = !$MapRewardAuto;
+		break;
+	case 6:
+		mes "ประกาศเริ่มกิจกรรมตอนนี้และเปิดวาร์ปในอีก 5 นาทีหรือไม่?";
+		mes "ระบบจะแจกไอเท็มหลังเปิดวาร์ป 5 นาที";
+		if (select("เริ่มรอบ:ยกเลิก") != 1) close;
+		if (!callsub(S_CanSave, .@revision)) close;
+		if (!callsub(S_Start, gettimetick(2), 300))
+			mes "ตั้งพิกัดวาร์ปที่เดินได้และเพิ่มไอเท็มรางวัลอย่างน้อย 1 ชนิดก่อน";
+		else
+			mes "เริ่มนับถอยหลังแล้ว";
+		close;
+	default:
+		close;
+	}
+	goto L_Saved;
+
+L_Enter:
+	if (!.PortalAt || gettimetick(2) < .PortalAt || gettimetick(2) >= .RewardAt) {
+		mes "วาร์ปกิจกรรมปิดแล้ว";
+		close;
+	}
+	if (BaseLevel < $MapRewardLevel) {
+		mes "เลเวลพื้นฐานของคุณยังไม่ถึงขั้นต่ำที่กำหนด";
+		close;
+	}
+	.@x = $MapRewardX;
+	.@y = $MapRewardY;
+	// Use only walkable cells in the selected 17 x 17 area.
+	for (.@attempt = 0; .@attempt < 32; ++.@attempt) {
+		.@candidate_x = $MapRewardX + rand(-8, 8);
+		.@candidate_y = $MapRewardY + rand(-8, 8);
+		if (.@candidate_x < 1 || .@candidate_y < 1) continue;
+		if (!checkcell($MapRewardMap$, .@candidate_x, .@candidate_y, CELL_CHKPASS)) continue;
+		.@x = .@candidate_x;
+		.@y = .@candidate_y;
+		break;
+	}
+	close2;
+	warp $MapRewardMap$, .@x, .@y;
+	end;
+
+L_Rewards:
+	.@count = getarraysize($MapRewardId);
+	for (.@i = 0; .@i < .@count; ++.@i)
+		mes $MapRewardId[.@i] + " - " + getitemname($MapRewardId[.@i]) + " x " + $MapRewardQty[.@i];
+	if (!.@count) mes "ยังไม่มีไอเท็มรางวัล";
+	next;
+	.@action = select("เพิ่มไอเท็มหรือแก้จำนวน:ลบไอเท็ม:ย้อนกลับ");
+	if (.@action == 3) goto L_Settings;
+	mes "กรอกรหัสไอเท็ม";
+	if (input(.@id, 1, 2147483647)) close;
+	if (!callsub(S_CanSave, .@revision)) close;
+	.@slot = inarray($MapRewardId[0], .@id);
+	if (.@action == 2) {
+		if (.@slot < 0) {
+			mes "ไม่พบรหัสไอเท็มนี้ในรายการรางวัล";
+			close;
+		}
+		if ($MapRewardAuto && .@count == 1) {
+			mes "ปิดกิจกรรมอัตโนมัติก่อนลบรางวัลรายการสุดท้าย";
+			close;
+		}
+		deletearray $MapRewardId[.@slot], 1;
+		deletearray $MapRewardQty[.@slot], 1;
+		goto L_Saved;
+	}
+	.@type = getiteminfo(.@id, ITEMINFO_TYPE);
+	if (.@type < 0 || .@type == IT_PETEGG) {
+		mes "ไอเท็มรหัสนี้ใช้เป็นรางวัลไม่ได้";
+		close;
+	}
+	if (.@slot < 0) {
+		if (.@count >= 32) {
+			mes "รายการรางวัลเต็มแล้ว (สูงสุด 32 ชนิด)";
+			close;
+		}
+		.@slot = .@count;
+	}
+	mes "กรอกจำนวนของ " + getitemname(.@id) + ".";
+	if (input(.@quantity, 1, (.@type == IT_CHARM ? 1 : 30000))) close;
+	if (!callsub(S_CanSave, .@revision)) close;
+	$MapRewardId[.@slot] = .@id;
+	$MapRewardQty[.@slot] = .@quantity;
+
+L_Saved:
+	++.ConfigRevision;
+	mes "บันทึกการตั้งค่าแล้ว";
+	next;
+	goto L_Settings;
+
+S_CanSave:
+	if (.PortalAt || getarg(0) != .ConfigRevision || getgmlevel() < .MinGMLevel) {
+		mes "การตั้งค่าถูกล็อกหรือมีการแก้ไขแล้ว กรุณาคุยกับ NPC ใหม่";
+		return 0;
+	}
+	return 1;
+
+S_Ready:
+	if (!getarraysize($MapRewardId) || getmapusers($MapRewardMap$) < 0) return 0;
+	return checkcell($MapRewardMap$, $MapRewardX, $MapRewardY, cell_chkpass);
+
+S_Start:
+	if (.PortalAt || !callsub(S_Ready)) return 0;
+	.PortalAt = getarg(0) + getarg(1);
+	.RewardAt = .PortalAt + 300;
+	.LastMinute = 0;
+	announce "[กิจกรรมถ่ายรูป] อีก 5 นาทีจะเปิดวาร์ปไป " + $MapRewardMap$ + " ที่ Prontera (158,181)", bc_all;
+	return 1;
+
+OnTimer1000:
+	.@now = gettimetick(2);
+	if (.PortalAt) {
+		if (.@now >= .RewardAt) {
+			// The warp is closed by the deadline check in L_Enter.
+			copyarray .RewardId[0], $MapRewardId[0], getarraysize($MapRewardId);
+			copyarray .RewardQty[0], $MapRewardQty[0], getarraysize($MapRewardQty);
+			.@recipients = map_item_reward($MapRewardMap$, $MapRewardLevel, 1, .RewardId, .RewardQty);
+			deletearray .RewardId[0], getarraysize(.RewardId);
+			deletearray .RewardQty[0], getarraysize(.RewardQty);
+			.PortalAt = 0;
+			if (.@recipients < 0)
+				announce "[กิจกรรมถ่ายรูป] ยกเลิกการแจกรางวัลรอบนี้", bc_all;
+			else
+				announce "[กิจกรรมถ่ายรูป] จบกิจกรรมแล้ว มีผู้ได้รับรางวัล " + .@recipients + " ตัวละคร", bc_all;
+		} else if (.@now >= .PortalAt) {
+			.@minutes = (.RewardAt - .@now + 59) / 60;
+			if (!.LastMinute)
+				announce "[กิจกรรมถ่ายรูป] เปิดวาร์ปที่ Prontera (158,181) ไป " + $MapRewardMap$
+					+ " ตั้งห้องแชตของตัวเองเพื่อรับสิทธิ์ แจกในอีก " + .@minutes + " นาที", bc_all;
+			else if (.@minutes != .LastMinute)
+				announce "[กิจกรรมถ่ายรูป] จะแจกไอเท็มในอีก " + .@minutes + " นาที กรุณาตั้งห้องแชตของตัวเองใน " + $MapRewardMap$, bc_all;
+			.LastMinute = .@minutes;
+		}
+	} else if ($MapRewardAuto) {
+		.@minute = gettime(DT_HOUR) * 60 + gettime(DT_MINUTE);
+		.@warning = ($MapRewardHour * 60 + $MapRewardMinute + 1435) % 1440;
+		.@second = gettime(DT_SECOND);
+		.@window = .@now - .@second;
+		if (.@minute == .@warning && $MapRewardLastWarning != .@window) {
+			$MapRewardLastWarning = .@window;
+			if (!callsub(S_Start, .@now, 300 - .@second))
+				debugmes "[กิจกรรมถ่ายรูป] Scheduled round skipped: invalid map, warp cell or empty rewards.";
+		}
+	}
+	initnpctimer;
+	end;
+
+OnInit:
+	waitingroom "กิจกรรมถ่ายรูป",0;
+	.MinGMLevel = 99;
+	if (!$MapRewardConfigured) {
+		$MapRewardMap$ = "icecastle";
+		$MapRewardX = 186;
+		$MapRewardY = 212;
+		$MapRewardLevel = 1;
+		$MapRewardHour = 20;
+		$MapRewardMinute = 0;
+		$MapRewardAuto = 0;
+		$MapRewardConfigured = 1;
+	}
+	// Migrate only the previous default; retain an independently chosen location.
+	if (!$MapRewardWarpDefaultsV2) {
+		if ($MapRewardMap$ == "icecastle" && $MapRewardX == 185 && $MapRewardY == 212)
+			$MapRewardX = 186;
+		$MapRewardWarpDefaultsV2 = 1;
+	}
+	initnpctimer;
+	end;
+}

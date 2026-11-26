@@ -164,3 +164,7 @@ generated
 
 # Private MAC audit HMAC key (retain separately across deployments)
 /conf/import/login_mac_audit.key
+doc/login_mac_audit.txt
+doc/firstaid_ui.txt
+doc/emotion_expansion.txt
+AGENTS.md

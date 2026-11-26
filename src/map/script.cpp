@@ -9,6 +9,9 @@
 
 #include "script.hpp"
 
+#include <algorithm>
+#include <unordered_map>
+#include <unordered_set>
 #include <cerrno>
 #include <cmath>
 #include <csetjmp>
@@ -14787,8 +14790,11 @@ BUILDIN_FUNC(mapwarp)	// Added by RoVeRT
 static int32 buildin_mobcount_sub(block_list *bl,va_list ap)	// Added by RoVeRT
 {
 	char *event=va_arg(ap,char *);
-	mob_data *md = ((mob_data *)bl);
-	if( md->status.hp > 0 && (!event || strcmp(event,md->npc_event) == 0) )
+	const int32 min_id = va_arg(ap, int32);
+	const int32 max_id = va_arg(ap, int32);
+	const auto* md = static_cast<mob_data*>(bl);
+	if (md->status.hp > 0 && md->mob_id >= min_id && md->mob_id <= max_id &&
+		(!event || strcmp(event, md->npc_event) == 0))
 		return 1;
 	return SCRIPT_CMD_SUCCESS;
 }
@@ -14796,6 +14802,12 @@ static int32 buildin_mobcount_sub(block_list *bl,va_list ap)	// Added by RoVeRT
 BUILDIN_FUNC(mobcount)	// Added by RoVeRT
 {
 	const char *mapname,*event;
+	const int32 min_id = script_hasdata(st, 4) ? script_getnum(st, 4) : 0;
+	const int32 max_id = script_hasdata(st, 5) ? script_getnum(st, 5) : UINT16_MAX;
+	if (min_id < 0 || max_id > UINT16_MAX || min_id > max_id) {
+		script_pushint(st, -1);
+		return SCRIPT_CMD_SUCCESS;
+	}
 	int16 m;
 	mapname=script_getstr(st,2);
 	event=script_getstr(st,3);
@@ -14819,7 +14831,7 @@ BUILDIN_FUNC(mobcount)	// Added by RoVeRT
 		return SCRIPT_CMD_SUCCESS;
 	}
 
-	script_pushint(st,map_foreachinmap(buildin_mobcount_sub, m, BL_MOB, event));
+	script_pushint(st,map_foreachinmap(buildin_mobcount_sub, m, BL_MOB, event, min_id, max_id));
 	return SCRIPT_CMD_SUCCESS;
 }
 
@@ -18621,6 +18633,10 @@ BUILDIN_FUNC(callshop)
 	}
 #if PACKETVER >= 20131223
 	else if (nd->subtype == NPCTYPE_MARKETSHOP) {
+		if (nd->u.shop.timed_single_sale && nd->u.shop.timed_sale_deadline <= time(nullptr)) {
+			script_pushint(st, 0);
+			return SCRIPT_CMD_SUCCESS;
+		}
 		uint16 i;
 
 		for (i = 0; i < nd->u.shop.count; i++) {
@@ -19228,6 +19244,8 @@ BUILDIN_FUNC(checkchatting) // check chatting [Marka]
 		script_pushint(st,0);
 	return SCRIPT_CMD_SUCCESS;
 }
+
+#include "map_item_reward.inc"
 
 BUILDIN_FUNC(checkidle)
 {
@@ -24627,6 +24645,48 @@ BUILDIN_FUNC(mergeitem2) {
  * Update an entry from NPC shop.
  * npcshopupdate "<name>",<item_id>,<price>{,<stock>}
  **/
+// npcmarkettimed("<shop>", <close Unix timestamp>{,<item ID>,<new stock>,<price>})
+BUILDIN_FUNC(npcmarkettimed) {
+#if PACKETVER >= 20131223
+	auto* nd = npc_name2id(script_getstr(st, 2));
+	const int64 deadline = script_getnum64(st, 3);
+	if (!nd || nd->subtype != NPCTYPE_MARKETSHOP || nd->master_nd || deadline < 0) {
+		script_pushint(st, 0);
+		return SCRIPT_CMD_SUCCESS;
+	}
+	nd->u.shop.timed_single_sale = true;
+	if (script_hasdata(st, 4)) {
+		const int64 id = script_getnum64(st, 4);
+		const int64 stock = script_hasdata(st, 5) ? script_getnum64(st, 5) : -1;
+		const int64 price = script_hasdata(st, 6) ? script_getnum64(st, 6) : -1;
+		nd->u.shop.timed_sale_deadline = 0;
+		if (id <= 0 || id > UINT32_MAX || stock < 0 || stock > INT32_MAX || price <= 0 || price > MAX_ZENY) {
+			script_pushint(st, 0);
+			return SCRIPT_CMD_SUCCESS;
+		}
+		int32 index;
+		ARR_FIND(0, nd->u.shop.count, index, nd->u.shop.shop_item[index].nameid == id);
+		if (index == nd->u.shop.count) {
+			script_pushint(st, 0);
+			return SCRIPT_CMD_SUCCESS;
+		}
+		auto updated = nd->u.shop.shop_item[index];
+		updated.qty = static_cast<int32>(stock);
+		updated.value = static_cast<uint32>(price);
+		if (!npc_market_tosql(nd->exname, &updated)) {
+			script_pushint(st, 0);
+			return SCRIPT_CMD_SUCCESS;
+		}
+		nd->u.shop.shop_item[index] = updated;
+	}
+	nd->u.shop.timed_sale_deadline = deadline;
+	script_pushint(st, 1);
+#else
+	script_pushint(st, 0);
+#endif
+	return SCRIPT_CMD_SUCCESS;
+}
+
 BUILDIN_FUNC(npcshopupdate) {
 	const char* npcname = script_getstr(st, 2);
 	npc_data* nd = npc_name2id(npcname);
@@ -28769,7 +28829,7 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(message,"ss"), // [MouseJstr]
 	BUILDIN_DEF(npctalk,"s???"), // [Valaris]
 	BUILDIN_DEF(chatmes,"s?"), // [Jey]
-	BUILDIN_DEF(mobcount,"ss"),
+	BUILDIN_DEF(mobcount,"ss??"),
 	BUILDIN_DEF(getlook,"i?"),
 	BUILDIN_DEF(getsavepoint,"i?"),
 	BUILDIN_DEF(npcspeed,"i?"),
@@ -28913,6 +28973,7 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(eaclass,"??"),	//[Skotlex]
 	BUILDIN_DEF(roclass,"i?"),	//[Skotlex]
 	BUILDIN_DEF(checkvending,"?"),
+	BUILDIN_DEF(map_item_reward,"siirr"),
 	BUILDIN_DEF(checkchatting,"?"),
 	BUILDIN_DEF(checkidle,"?"),
 	BUILDIN_DEF(checkidlehom,"?"),
@@ -29058,6 +29119,7 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(countspiritball,"?"),
 	BUILDIN_DEF(mergeitem,"?"),
 	BUILDIN_DEF(mergeitem2,"??"),
+	BUILDIN_DEF(npcmarkettimed,"si???"),
 	BUILDIN_DEF(npcshopupdate,"sii?"),
 	BUILDIN_DEF(getattachedrid,""),
 	BUILDIN_DEF(getvar,"vi"),

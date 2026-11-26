@@ -1973,6 +1973,9 @@ uint8 pc_isequip( const map_session_data* sd, int32 n )
 	nullpo_retr(ITEM_EQUIP_ACK_FAIL, sd);
 
 	item = sd->inventory_data[n];
+	const auto* current_map = map_getmapdata(sd->m);
+	if (item && item->type == IT_WEAPON && current_map && current_map->getMapFlag(MF_UNARMED))
+		return ITEM_EQUIP_ACK_FAIL;
 
 	if(pc_has_permission(sd, PC_PERM_USE_ALL_EQUIPMENT))
 		return ITEM_EQUIP_ACK_OK;

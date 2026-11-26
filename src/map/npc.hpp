@@ -199,6 +199,8 @@ struct npc_data : public block_list {
 			t_itemid itemshop_nameid; // Item Shop cost item ID
 			char pointshop_str[32]; // Point Shop cost variable name
 			bool discount;
+			bool timed_single_sale;
+			int64 timed_sale_deadline;
 		} shop;
 		struct {
 			int16 xs,ys; // OnTouch area radius
@@ -1691,7 +1693,7 @@ int32 npc_cashshop_buylist( map_session_data *sd, int32 points, std::vector<s_np
 bool npc_shop_discount(const npc_data* nd);
 
 #if PACKETVER >= 20131223
-void npc_market_tosql(const char *exname, struct npc_item_list *list);
+bool npc_market_tosql(const char *exname, const struct npc_item_list *list);
 void npc_market_delfromsql_(const char *exname, t_itemid nameid, bool clear);
 #endif
 

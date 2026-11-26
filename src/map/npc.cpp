@@ -2800,6 +2800,73 @@ static int32 npc_buylist_sub(map_session_data* sd, std::vector<s_npc_buy_list>& 
  * @param item_list: List of items
  * @return result code for clif_parse_NpcBuyListSend/clif_npc_market_purchase_ack
  */
+#if PACKETVER >= 20131223
+static e_purchase_result npc_buy_timed_market(map_session_data& sd, npc_data& nd, std::vector<s_npc_buy_list>& orders) {
+	if (!sd.state.trading || nd.m != sd.m || nd.u.shop.timed_sale_deadline <= time(nullptr) || orders.front().qty <= 0)
+		return e_purchase_result::PURCHASE_FAIL_COUNT;
+
+	const t_itemid requested = orders.front().nameid;
+	int32 index;
+	ARR_FIND(0, nd.u.shop.count, index, nd.u.shop.shop_item[index].nameid == requested ||
+		itemdb_viewid(nd.u.shop.shop_item[index].nameid) == requested);
+	if (index == nd.u.shop.count)
+		return e_purchase_result::PURCHASE_FAIL_COUNT;
+
+	auto& stock = nd.u.shop.shop_item[index];
+	if (stock.qty <= 0)
+		return e_purchase_result::PURCHASE_FAIL_COUNT;
+
+	const auto data = item_db.find(stock.nameid);
+	if (!data || data->type == IT_PETEGG || stock.value > MAX_ZENY)
+		return e_purchase_result::PURCHASE_FAIL_COUNT;
+	const int32 price = static_cast<int32>(stock.value);
+	if (sd.status.zeny < price)
+		return e_purchase_result::PURCHASE_FAIL_MONEY;
+
+	const auto fit = pc_checkadditem(&sd, stock.nameid, 1);
+	if (fit == CHKADDITEM_OVERAMOUNT || static_cast<uint64>(sd.weight) + data->weight > sd.max_weight)
+		return e_purchase_result::PURCHASE_FAIL_WEIGHT;
+	if (fit == CHKADDITEM_NEW && pc_inventoryblank(&sd) == 0)
+		return e_purchase_result::PURCHASE_FAIL_COUNT;
+
+	// Recheck immediately before reserving one unit on the map-server thread.
+	if (stock.qty <= 0 || nd.u.shop.timed_sale_deadline <= time(nullptr))
+		return e_purchase_result::PURCHASE_FAIL_COUNT;
+	auto remaining = stock;
+	--remaining.qty;
+	if (!npc_market_tosql(nd.exname, &remaining))
+		return e_purchase_result::PURCHASE_FAIL_COUNT;
+	stock = remaining;
+
+	const auto restore_stock = [&]() {
+		auto restored = stock;
+		++restored.qty;
+		if (npc_market_tosql(nd.exname, &restored))
+			stock = restored;
+	};
+	if (pc_payzeny(&sd, price, LOG_TYPE_NPC) != 0) {
+		restore_stock();
+		return e_purchase_result::PURCHASE_FAIL_MONEY;
+	}
+	item purchased{};
+	purchased.nameid = stock.nameid;
+	purchased.identify = 1;
+	if (pc_additem(&sd, &purchased, 1, LOG_TYPE_NPC) != ADDITEM_SUCCESS) {
+		pc_getzeny(&sd, price, LOG_TYPE_NPC);
+		restore_stock();
+		return e_purchase_result::PURCHASE_FAIL_COUNT;
+	}
+
+	orders.resize(1);
+	orders.front() = {1, purchased.nameid};
+	char message[256];
+	safesnprintf(message, sizeof(message), "[Limited Stock] %s bought 1 %s. Remaining: %d.",
+		sd.status.name, data->ename.c_str(), stock.qty);
+	intif_broadcast(message, strlen(message) + 1, BC_ALL);
+	return e_purchase_result::PURCHASE_SUCCEED;
+}
+#endif
+
 e_purchase_result npc_buylist( map_session_data* sd, std::vector<s_npc_buy_list>& item_list ){
 	npc_data* nd;
 	struct npc_item_list *shop = nullptr;
@@ -2817,6 +2884,10 @@ e_purchase_result npc_buylist( map_session_data* sd, std::vector<s_npc_buy_list>
 	if( item_list.empty() ){
 		return e_purchase_result::PURCHASE_FAIL_COUNT;
 	}
+#if PACKETVER >= 20131223
+	if (nd->subtype == NPCTYPE_MARKETSHOP && nd->u.shop.timed_single_sale)
+		return npc_buy_timed_market(*sd, *nd, item_list);
+#endif
 
 	z = 0;
 	w = 0;
@@ -4821,12 +4892,15 @@ int32 npc_instancedestroy(npc_data* nd)
  * @param nameid Item ID
  * @param qty Stock
  **/
-void npc_market_tosql(const char *exname, struct npc_item_list *list) {
+bool npc_market_tosql(const char *exname, const struct npc_item_list *list) {
 	SqlStmt stmt{ *mmysql_handle };
 	if (SQL_ERROR == stmt.Prepare("REPLACE INTO `%s` (`name`,`nameid`,`price`,`amount`,`flag`) VALUES ('%s','%u','%d','%d','%" PRIu8 "')",
 		market_table, exname, list->nameid, list->value, list->qty, list->flag) ||
-		SQL_ERROR == stmt.Execute())
+		SQL_ERROR == stmt.Execute()) {
 		SqlStmt_ShowDebug(stmt);
+		return false;
+	}
+	return true;
 }
 
 /**

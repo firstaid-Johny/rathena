@@ -1,0 +1,149 @@
+// Each sale has an independent hidden market and stock.
+prontera,163,174,4	marketshop	Timed Stock Market::TimedStockMarket	-1,604:25000:0
+prontera,163,174,4	marketshop	Test Stock Market::TimedStockTest	-1,604:25000:0
+
+prontera,162,168,4	script	Hot Week Item::Timed Stock Shop	712,{
+	callsub S_Sync;
+	.@gm = getgmlevel() >= .MinGMLevel;
+	if (.@gm) {
+		mes "[Hot Week Item]";
+		if (.TestDeadline > gettimetick(2))
+			mes "สถานะ: ร้านทดสอบเปิดอยู่";
+		else if (.Deadline > gettimetick(2))
+			mes "สถานะ: ร้านเปิดตามตาราง";
+		else
+			mes "สถานะ: ร้านปิด";
+		next;
+		.@choice = select("เข้าร้าน:เปิดร้านทดสอบ:ปิดร้านทดสอบ:ยกเลิก");
+		callsub S_Sync;
+		if (.@choice == 2 || .@choice == 3) {
+			if (getgmlevel() < .MinGMLevel) close;
+			if (.@choice == 2) {
+				if (callsub(S_ScheduledSecondsLeft) > 0) {
+					mes "อยู่ในเวลาขายตามตาราง จึงเปิดรอบทดสอบไม่ได้";
+					close;
+				}
+				if (.TestDeadline > gettimetick(2)) {
+					mes "ร้านทดสอบเปิดอยู่แล้ว";
+					close;
+				}
+				.@deadline = gettimetick(2) + .TestMinutes * 60;
+				if (!npcmarkettimed("TimedStockTest", .@deadline, 604, 100, 25000)) {
+					mes "เปิดร้านทดสอบไม่สำเร็จ";
+					close;
+				}
+				.TestDeadline = .@deadline;
+				mes "เปิดร้านทดสอบแล้ว ";
+				mes "ปิดเองได้จากเมนู หรือรอปิดอัตโนมัติใน " + .TestMinutes + " นาที";
+			} else {
+				if (!.TestDeadline) {
+					mes "ร้านทดสอบปิดอยู่แล้ว";
+					close;
+				}
+				callsub S_CloseTest;
+				mes "ปิดร้านทดสอบแล้ว";
+			}
+			callsub S_UpdateWaitingRoom;
+			close;
+		}
+		if (.@choice != 1) close;
+	}
+	.@now = gettimetick(2);
+	if (.Deadline > .@now || .TestDeadline > .@now) {
+		.@shop$ = .Deadline > .@now ? "TimedStockMarket" : "TimedStockTest";
+		if (.@gm) close2;
+		callshop .@shop$;
+		end;
+	}
+	mes "[Hot Week Item]";
+	mes "ขณะนี้ร้านปิด";
+	mes "เปิดวัน" + .Days$[.SaleDay] + " เวลา "
+		+ sprintf("%02d:%02d", .OpenAt / 100, .OpenAt % 100) + " - "
+		+ sprintf("%02d:%02d", .CloseAt / 100, .CloseAt % 100) + " น. ตามเวลาเซิร์ฟเวอร์";
+	close;
+
+OnTimer1000:
+	initnpctimer;
+	callsub S_Sync;
+	end;
+
+S_ScheduledSecondsLeft:
+	.@seconds = (gettime(DT_HOUR) * 60 + gettime(DT_MINUTE)) * 60 + gettime(DT_SECOND);
+	if (gettime(DT_DAYOFWEEK) != .SaleDay || .@seconds < .OpenSecond || .@seconds >= .CloseSecond)
+		return 0;
+	return .CloseSecond - .@seconds;
+
+S_CloseTest:
+	npcmarkettimed("TimedStockTest", 0);
+	.TestDeadline = 0;
+	return;
+
+S_Sync:
+	callsub S_UpdateMarket;
+	callsub S_UpdateWaitingRoom;
+	return;
+
+S_UpdateWaitingRoom:
+	.@now = gettimetick(2);
+	.@state = .Deadline > .@now ? 2 : (.TestDeadline > .@now ? 3 : 1);
+	if (.SignState == .@state) return;
+	if (.SignState) delwaitingroom;
+	.SignState = .@state;
+	if (.@state == 2)
+		waitingroom "Hot Week Item [เปิด]",0;
+	else if (.@state == 3)
+		waitingroom "Hot Week Item [เปิดทดสอบ]",0;
+	else
+		waitingroom "Hot Week Item [ปิด]",0;
+	return;
+
+S_UpdateMarket:
+	.@now = gettimetick(2);
+	.@left = callsub(S_ScheduledSecondsLeft);
+	if (.TestDeadline && (.@left > 0 || .@now >= .TestDeadline))
+		callsub S_CloseTest;
+	if (!.@left) {
+		if (.Deadline) {
+			npcmarkettimed("TimedStockMarket", 0);
+			.Deadline = 0;
+		}
+		return;
+	}
+	if (.Deadline > .@now || .@now < .RetryAt) return;
+	.@deadline = .@now + .@left;
+	.@date = gettime(DT_YEAR) * 1000 + gettime(DT_DAYOFYEAR);
+	if ($TimedStockMarketLastSale != .@date) {
+		if (!npcmarkettimed("TimedStockMarket", .@deadline, 604, .Restock, 25000)) {
+			.RetryAt = .@now + 15;
+			return;
+		}
+		$TimedStockMarketLastSale = .@date;
+	} else if (!npcmarkettimed("TimedStockMarket", .@deadline)) {
+		.RetryAt = .@now + 15;
+		return;
+	}
+	.Deadline = .@deadline;
+	return;
+
+OnInit:
+	npcmarkettimed("TimedStockMarket", 0);
+	npcmarkettimed("TimedStockTest", 0);
+	callsub S_UpdateWaitingRoom;
+	.MinGMLevel = 99;
+	.TestMinutes = 60;
+	// Configurable local weekday, 0 = Sunday, 1 = Monday ... 6 = Saturday.
+	.SaleDay = 1;
+	.OpenAt = 2000;
+	.CloseAt = 2400; // Midnight at the end of the sale day.
+	.Restock = 100;
+	setarray .Days$[0], "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์";
+	if (.SaleDay < 0 || .SaleDay > 6 || .OpenAt < 0 || .OpenAt >= 2400 || .OpenAt % 100 >= 60 ||
+		.CloseAt <= .OpenAt || .CloseAt > 2400 || .CloseAt % 100 >= 60 || .Restock <= 0) {
+		debugmes "[Hot Week Item] Invalid sale configuration.";
+		end;
+	}
+	.OpenSecond = (.OpenAt / 100 * 60 + .OpenAt % 100) * 60;
+	.CloseSecond = (.CloseAt / 100 * 60 + .CloseAt % 100) * 60;
+	initnpctimer;
+	end;
+}

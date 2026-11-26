@@ -2350,7 +2350,7 @@ void clif_parse_NPCShopClosed(int32 fd, map_session_data *sd) {
 /// 0x9d5 <packet len>.W { <name id>.W <type>.B <price>.L <qty>.L <weight>.W }* (ZC_NPC_MARKET_OPEN)
 void clif_npc_market_open( map_session_data& sd, npc_data& nd ){
 #if PACKETVER >= 20131223
-	if( sd.state.trading ){
+	if( sd.state.trading || (nd.u.shop.timed_single_sale && nd.u.shop.timed_sale_deadline <= time(nullptr)) ){
 		return;
 	}
 
@@ -23243,8 +23243,24 @@ void clif_parse_refineui_refine( int32 fd, map_session_data* sd ){
 		// Blessings protect the equipment, but failure lowers its current refine by one.
 		if( blacksmith_amount > 0 ){
 			log_pick_pc( sd, LOG_TYPE_OTHER, -1, item );
+			const uint8 previous_refine = item->refine;
 			item->refine = cap_value( item->refine - 1, 0, MAX_REFINE );
+			bool options_changed = false;
+			if (item->refine < previous_refine) {
+				if (item->refine == 0) {
+					// No refine tier remains: remove all refine random options.
+					memset(&item->option, 0, sizeof(item->option));
+					options_changed = true;
+				} else {
+					// Select the group using the resulting refine, not the attempted level.
+					options_changed = status_apply_refine_random_options(*id, *item);
+				}
+			}
 			log_pick_pc( sd, LOG_TYPE_OTHER, 1, item );
+			if (options_changed) {
+				clif_delitem(*sd, index, 1, 0);
+				clif_additem(sd, index, 1, 0);
+			}
 			clif_refine( *sd, index, ITEMREFINING_DOWNGRADE );
 			clif_refineui_info( sd, index );
 		// Delete the item if it is breakable

@@ -43,7 +43,7 @@ Header:
   Type: MOB_AVAIL_DB
   Version: 1
 
-#Body:
+Body:
   # Examples
 #  - Mob: PORING
 #    Sprite: BAPHOMET
@@ -123,3 +123,35 @@ Header:
 #    Sprite: WHISPER
 #  - Mob: EP14_3_DEATH_B_MOB3
 #    Sprite: DARK_LORD
+
+  # Monster Raid Dungeon
+  - Mob: MRD_BANASPATY
+    SpriteId: 2154
+  - Mob: MRD_CENDRAWASIH
+    SpriteId: 2153
+  - Mob: MRD_CURUPIRA
+    SpriteId: 2074
+  - Mob: MRD_POM_SPIDER
+    SpriteId: 2132
+  - Mob: MRD_WILD_RIDER
+    SpriteId: 2208
+  - Mob: MRD_RED_ERUMA
+    SpriteId: 2197
+  - Mob: MRD_SPIRIT_I_WATER_S
+    SpriteId: 22204
+  - Mob: MRD_SPIRIT_F_LAND_S
+    SpriteId: 22228
+  - Mob: MRD_SPIRIT_S_WIND_S
+    SpriteId: 22200
+  - Mob: MRD_SPIRIT_R_FLAME_S
+    SpriteId: 22224
+  - Mob: MRD_SPIRIT_R_FLAME_SL
+    SpriteId: 22227
+  - Mob: MRD_SPIRIT_I_WATER_SL
+    SpriteId: 22207
+  - Mob: MRD_SPIRIT_F_LAND_SL
+    SpriteId: 22231
+  - Mob: MRD_SPIRIT_S_WIND_SL
+    SpriteId: 22203
+  - Mob: MRD_REWARD_CHEST
+    SpriteId: 1324
