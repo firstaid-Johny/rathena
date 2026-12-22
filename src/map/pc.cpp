@@ -6568,6 +6568,11 @@ bool pc_isUseitem(map_session_data *sd,int32 n)
 
 	if( item == nullptr )
 		return false;
+	if (itemdb_is_arena_potion(nameid)) {
+		if (!map_getmapflag(sd->m, MF_PARTYARENA) || pc_isdead(sd) ||
+			sd->inventory.u.items_inventory[n].expire_time <= time(nullptr))
+			return false;
+	}
 	//Not consumable item
 	if( item->type != IT_HEALING && item->type != IT_USABLE && item->type != IT_CASH )
 		return false;
@@ -6940,10 +6945,10 @@ int32 pc_useitem(map_session_data *sd,int32 n)
 		clif_useitemack(sd, n, amount, true);
 	else
 	{
-		if( item.expire_time == 0 && nameid != ITEMID_REINS_OF_MOUNT )
+		if( (item.expire_time == 0 || itemdb_is_arena_potion(nameid)) && nameid != ITEMID_REINS_OF_MOUNT )
 		{
 			clif_useitemack(sd, n, amount - 1, true);
-			pc_delitem(sd, n, 1, 1, 0, LOG_TYPE_CONSUME); // Rental Usable Items are not deleted until expiration
+			pc_delitem(sd, n, 1, 1, 0, LOG_TYPE_CONSUME); // Arena rentals are consumable.
 		}
 		else
 			clif_useitemack(sd, n, 0, false);
@@ -7364,6 +7369,8 @@ enum e_setpos pc_setpos(map_session_data* sd, uint16 mapindex, int32 x, int32 y,
 	if ( sd->state.autotrade && (sd->vender_id || sd->buyer_id) ) // Player with autotrade just causes clif glitch! @ FIXME
 		return SETPOS_AUTOTRADE;
 
+	if (sd->mapindex == mapindex && !party_arena_can_reach(*sd, x))
+		return SETPOS_MAPINDEX;
 	if( battle_config.revive_onwarp && pc_isdead(sd) ) { //Revive dead people before warping them
 		pc_setstand(sd, true);
 		pc_setrestartvalue(sd,1);
@@ -10092,8 +10099,8 @@ int32 pc_skillheal2_bonus(map_session_data *sd, uint16 skill_id) {
 
 void pc_respawn(map_session_data* sd, clr_type clrtype)
 {
-	if( !pc_isdead(sd) )
-		return; // not applicable
+	if( !pc_isdead(sd) || map_getmapflag(sd->m, MF_PARTYARENA) )
+		return;
 	if( sd->bg_id && bg_member_respawn(sd) )
 		return; // member revived by battleground
 
@@ -10320,7 +10327,8 @@ int32 pc_dead(map_session_data *sd,block_list *src)
 	clif_party_dead( *sd );
 
 	pc_setparam(sd, SP_PCDIECOUNTER, sd->die_counter+1);
-	pc_setparam(sd, SP_KILLERRID, src?src->id:0);
+	const auto* killer = src && map_getmapflag(sd->m, MF_PARTYARENA) ? battle_get_master(src) : src;
+	pc_setparam(sd, SP_KILLERRID, killer ? killer->id : 0);
 	if (battle_config.party_bonus_system_enable && sd->status.party_id) {
 		if (party_data* p = party_search(sd->status.party_id))
 			party_bonus_refresh(p);
@@ -10568,6 +10576,9 @@ int32 pc_dead(map_session_data *sd,block_list *src)
 			return 1|8;
 		}
 	}
+	// Tournament participants remain dead in place until the round controller resets them.
+	if (mapdata->getMapFlag(MF_PARTYARENA))
+		return 1;
 	//GvG
 	if( mapdata_flag_gvg2(mapdata) ) {
 		sd->respawn_tid = add_timer(tick+1000, pc_respawn_timer, sd->id, 0);

@@ -3632,7 +3632,7 @@ int32 status_heal( block_list *bl,int64 hhp,int64 hsp, int64 hap, int32 flag );
 static int32 status_heal( block_list *bl,int64 hhp,int64 hsp, int32 flag ){
 	return status_heal( bl, hhp, hsp, 0, flag );
 }
-int32 status_revive(block_list *bl, unsigned char per_hp, unsigned char per_sp, unsigned char per_ap = 0);
+int32 status_revive(block_list *bl, unsigned char per_hp, unsigned char per_sp, unsigned char per_ap = 0, bool arena_reset = false);
 
 struct regen_data* status_get_regen_data( block_list* bl );
 const regen_data* status_get_regen_data( const block_list* bl );

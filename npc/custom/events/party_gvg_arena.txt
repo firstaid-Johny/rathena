@@ -1,0 +1,499 @@
+prontera,160,176,4	script	Party GVG Arena::Party Arena Control	4_M_KNIGHT_BLACK,{
+	if (getgmlevel() < 99) end;
+	mes "[Party GVG Arena]";
+	mes "สนาม: 2009rwc_08";
+	mes "ซ้าย: " + .Party[0] + " | ขวา: " + .Party[1];
+	mes "ทีมละ " + .TeamSize + " คน เตรียมตัวนอกสนาม " + .NoticeMinutes + " นาที";
+	next;
+	.@choice = select("ลงทะเบียน Party ซ้าย:ลงทะเบียน Party ขวา:ตั้งจำนวนผู้เล่น:ตั้งเวลาเตรียมตัว:เปิดกิจกรรม:ตั้งโควตาอาชีพ:สรุปอาชีพทั้งสองทีม:ปิด");
+	switch (.@choice) {
+	case 1:
+	case 2:
+		.@side = .@choice - 1;
+		if (.Phase) close;
+		mes "กรอก Party ID";
+		if (input(.@party, 1, 2147483647)) close;
+		if (.Phase || getgmlevel() < 99) close;
+		if (.@party == .Party[1 - .@side] || getpartyname(.@party) == "null") {
+			mes "ไม่พบ Party นี้ หรือ Party นี้ลงทะเบียนให้อีกฝั่งแล้ว";
+			close;
+		}
+		.Party[.@side] = .@party;
+		mes "ลงทะเบียนแล้ว: " + getpartyname(.@party);
+		close;
+	case 3:
+		if (.Phase) close;
+		mes "กรอกจำนวนผู้เล่นต่อทีม";
+		if (input(.@size, 1, MAX_PARTY)) close;
+		if (.Phase || getgmlevel() < 99) close;
+		if (.@size < callsub(S_TotalClassMin)) {
+			mes "จำนวนคนต่อทีมต้องไม่น้อยกว่าผลรวมขั้นต่ำของทุกสายอาชีพ";
+			close;
+		}
+		.TeamSize = .@size;
+		mes "บันทึกจำนวนแล้ว";
+		close;
+	case 4:
+		if (.Phase) close;
+		mes "กรอกเวลาเตรียมตัวก่อนวาร์ปเข้าประลอง (นาที)";
+		if (input(.@minutes, 0, 60)) close;
+		if (.Phase || getgmlevel() < 99) close;
+		.NoticeMinutes = .@minutes;
+		mes "บันทึกเวลาแล้ว";
+		close;
+	case 5:
+		if (.Phase || !.Ready || getgmlevel() < 99) close;
+		if (!callsub(S_CaptureRoster) || !callsub(S_RosterReady)) {
+			mes "ต้องมีสมาชิกออนไลน์ครบ " + .TeamSize + " คนในแต่ละ Party ที่ลงทะเบียน";
+			close;
+		}
+		.@error$ = callsub(S_ClassQuotaError);
+		if (.@error$ != "") {
+			mes .@error$;
+			close;
+		}
+		.EverStarted = 0;
+		callsub S_Notice;
+		mes "เปิดกิจกรรมแล้ว";
+		close;
+	case 6:
+		if (.Phase) close;
+		.@menu$ = "";
+		for (.@i = 0; .@i < getarraysize(.ClassJob); ++.@i)
+			.@menu$ += .ClassName$[.@i] + " (" + .ClassMin[.@i] + "-" + .ClassMax[.@i] + "):";
+		.@class = select(.@menu$ + "ยกเลิก") - 1;
+		if (.@class >= getarraysize(.ClassJob) || .Phase) close;
+		mes "ตั้งโควตาต่อทีมสำหรับ " + .ClassName$[.@class];
+		mes "กรอกจำนวนขั้นต่ำ (0 คือไม่บังคับให้มี)";
+		if (input(.@min, 0, .TeamSize)) close;
+		mes "กรอกจำนวนขั้นสูง (0 คือห้ามใช้สายนี้)";
+		if (input(.@max, .@min, MAX_PARTY)) close;
+		if (.Phase || getgmlevel() < 99) close;
+		if (callsub(S_TotalClassMin) - .ClassMin[.@class] + .@min > .TeamSize) {
+			mes "ผลรวมขั้นต่ำของทุกสายต้องไม่เกิน " + .TeamSize + " คนต่อทีม";
+			close;
+		}
+		.ClassMin[.@class] = .@min;
+		.ClassMax[.@class] = .@max;
+		mes "บันทึกโควตา " + .ClassName$[.@class] + " ต่อทีมแล้ว (" + .@min + "-" + .@max + ")";
+		close;
+	case 7:
+		callsub S_ShowTeamClasses, 0;
+		next;
+		callsub S_ShowTeamClasses, 1;
+		close;
+	default:
+		close;
+	}
+
+OnGVGAgain:
+	if (getgmlevel() < 99) end;
+	if (.Phase != 4 || !callsub(S_RosterReady)) {
+		dispbottom "เริ่มรอบใหม่ได้หลังจบรอบ และต้องใช้รายชื่อเดิมที่ออนไลน์ครบ";
+		end;
+	}
+	.@error$ = callsub(S_ClassQuotaError);
+	if (.@error$ != "") {
+		dispbottom .@error$;
+		end;
+	}
+	callsub S_Notice;
+	end;
+
+OnGVGEnd:
+	if (getgmlevel() < 99 || !.Phase) end;
+	donpcevent "Party Arena Control::OnFinishEvent";
+	end;
+
+OnFinishEvent:
+	if (!.Phase) end;
+	.Phase = 0;
+	callsub S_CloseShops;
+	arenagatezone .Map$, 0, 0;
+	callsub S_RemoveWalls;
+	if (.EverStarted) {
+		for (.@i = 0; .@i < .TeamSize * 2; ++.@i) {
+			if (!isloggedin(.Aid[.@i], .Cid[.@i])) continue;
+			if (!attachrid(.Aid[.@i])) continue;
+			arenaclearpotions;
+			if (strcharinfo(3) == .Map$) arenaresetplayer;
+			warp "SavePoint", 0, 0;
+			detachrid;
+		}
+	}
+	.EverStarted = 0;
+	deletearray .Party[0], 2;
+	announce "[Party GVG Arena] จบกิจกรรมการแข่งขันแล้ว", bc_all;
+	end;
+
+OnPCLoadMapEvent:
+	if (strcharinfo(3) != .Map$) end;
+	.@slot = inarray(.Cid[0], getcharid(0));
+	if (!.Phase || !.EverStarted || .@slot < 0) {
+		arenaclearpotions;
+		arenaresetplayer;
+		warp "SavePoint", 0, 0;
+		end;
+	}
+	if ((.Phase == 2 || .Phase == 3) && !.Alive[.@slot] && !isdead()) {
+		arenaclearpotions;
+		warp "SavePoint", 0, 0;
+	}
+	end;
+
+OnPCLoginEvent:
+	arenaclearpotions;
+	end;
+
+OnPCLogoutEvent:
+	arenaclearpotions;
+	if (.Phase != 2 && .Phase != 3) end;
+	.@slot = inarray(.Cid[0], getcharid(0));
+	if (.@slot >= 0) callsub S_Eliminate, .@slot, -1;
+	end;
+
+OnPCDieEvent:
+	if ((.Phase != 2 && .Phase != 3) || strcharinfo(3) != .Map$) end;
+	callsub S_Death;
+	end;
+
+OnTimer1000:
+	initnpctimer;
+	if (!.Phase || .Phase == 4) end;
+	.@now = gettimetick(0);
+	if (.Phase == 1) {
+		if (.@now >= .Deadline) {
+			if (!callsub(S_RosterReady)) {
+				.Phase = .EverStarted ? 4 : 0;
+				announce "[Party GVG Arena] ยังเริ่มรอบไม่ได้ เนื่องจากผู้เล่นตามรายชื่อไม่ครบ", bc_all;
+				end;
+			}
+			.@error$ = callsub(S_ClassQuotaError);
+			if (.@error$ != "") {
+				.Phase = .EverStarted ? 4 : 0;
+				announce "[Party GVG Arena] ยังเริ่มรอบไม่ได้: " + .@error$, bc_all;
+				end;
+			}
+			callsub S_StartPrep;
+		}
+		end;
+	}
+	callsub S_Sweep;
+	if (.Remaining[0] == 0 || .Remaining[1] == 0) {
+		callsub S_EndRound;
+		end;
+	}
+	if (.Phase == 2) {
+		.@left = (.Deadline - .@now + 999) / 1000;
+		if (.@now >= .Deadline) {
+			callsub S_CloseShops;
+			arenagatezone .Map$, 0, 0;
+			callsub S_RemoveWalls;
+			.Phase = 3;
+			mapannounce .Map$, "[Party GVG Arena] เปิดประตูแล้ว เริ่มการแข่งขัน!", bc_map;
+		} else if (.@left != .LastSecond) {
+			.LastSecond = .@left;
+			mapannounce .Map$, "เริ่มการแข่งขันในอีก " + .@left + " วินาที", bc_map;
+		}
+	}
+	end;
+
+S_CaptureRoster:
+	if (!.Party[0] || !.Party[1] || .Party[0] == .Party[1]) return 0;
+	deletearray .Cid[0], getarraysize(.Cid);
+	deletearray .Aid[0], getarraysize(.Aid);
+	deletearray .Name$[0], getarraysize(.Name$);
+	for (.@side = 0; .@side < 2; ++.@side) {
+		.@offset = .@side * .TeamSize;
+		if (getpartymember(.Party[.@side], 1) != .TeamSize) return 0;
+		copyarray .Cid[.@offset], $@partymembercid[0], .TeamSize;
+		if (getpartymember(.Party[.@side], 2) != .TeamSize) return 0;
+		copyarray .Aid[.@offset], $@partymemberaid[0], .TeamSize;
+		if (getpartymember(.Party[.@side], 0) != .TeamSize) return 0;
+		copyarray .Name$[.@offset], $@partymembername$[0], .TeamSize;
+		.TeamName$[.@side] = getpartyname(.Party[.@side]);
+	}
+	return 1;
+
+S_RosterReady:
+	for (.@side = 0; .@side < 2; ++.@side) {
+		if (getpartymember(.Party[.@side], 1) != .TeamSize) return 0;
+		for (.@i = .@side * .TeamSize; .@i < (.@side + 1) * .TeamSize; ++.@i) {
+			if (!isloggedin(.Aid[.@i], .Cid[.@i])) return 0;
+			if (inarray($@partymembercid[0], .Cid[.@i]) < 0) return 0;
+		}
+	}
+	return 1;
+
+S_TotalClassMin:
+	for (.@i = 0; .@i < getarraysize(.ClassJob); ++.@i)
+		.@total += .ClassMin[.@i];
+	return .@total;
+
+S_ClassQuotaError:
+	.@groups = getarraysize(.ClassJob);
+	for (.@side = 0; .@side < 2; ++.@side) {
+		cleararray .@count[0], 0, .@groups;
+		for (.@i = .@side * .TeamSize; .@i < (.@side + 1) * .TeamSize; ++.@i) {
+			.@base = readparam(BaseClass, .Cid[.@i]);
+			.@class = inarray(.ClassJob[0], .@base);
+			if (.@class >= 0)
+				++.@count[.@class];
+		}
+		for (.@class = 0; .@class < .@groups; ++.@class) {
+			if (callsub(S_ClassQuotaState, .@class, .@count[.@class]) == 1)
+				continue;
+			return "ทีม " + .TeamName$[.@side] + " มีสาย " + .ClassName$[.@class] + " " + .@count[.@class]
+				+ " คน (กำหนด " + .ClassMin[.@class] + "-" + .ClassMax[.@class] + " คนต่อทีม)";
+		}
+	}
+	return "";
+
+S_ClassQuotaState:
+	.@class = getarg(0);
+	.@count = getarg(1);
+	.@unknown = getarg(2, 0);
+	if (.@count > .ClassMax[.@class] || .@count + .@unknown < .ClassMin[.@class])
+		return -1;
+	if (.@count < .ClassMin[.@class] || .@count + .@unknown > .ClassMax[.@class])
+		return 0;
+	return 1;
+
+S_ShowTeamClasses:
+	.@side = getarg(0);
+	.@party = .Party[.@side];
+	mes (.@side == 0 ? "[สรุปอาชีพทีมซ้าย 1/2]" : "[สรุปอาชีพทีมขวา 2/2]");
+	if (!.@party) {
+		mes "ยังไม่ได้ลงทะเบียน Party ID";
+		return;
+	}
+	.@partyName$ = getpartyname(.@party);
+	.@size = getpartymember(.@party, 1, .@cid);
+	if (.@partyName$ == "null" || !.@size) {
+		mes "ไม่พบสมาชิกของ Party ID " + .@party;
+		return;
+	}
+	getpartymember .@party, 2, .@aid;
+	getpartymember .@party, 0, .@name$;
+	.@groups = getarraysize(.ClassJob);
+	for (.@i = 0; .@i < .@size; ++.@i) {
+		if (isloggedin(.@aid[.@i], .@cid[.@i])) {
+			.@class = inarray(.ClassJob[0], readparam(BaseClass, .@cid[.@i]));
+			if (.@class < 0) .@class = .@groups;
+		} else {
+			.@class = .@groups + 1;
+		}
+		if (.@count[.@class]++)
+			.@members$[.@class] += ", ";
+		.@members$[.@class] += .@name$[.@i];
+	}
+	.@offline = .@count[.@groups + 1];
+	.@ready = .@size == .TeamSize && !.@offline;
+	mes .@partyName$ + " (Party ID " + .@party + ")";
+	mes "สมาชิก " + .@size + "/" + .TeamSize + " คน | ออนไลน์ " + (.@size - .@offline) + "/" + .@size;
+	for (.@class = 0; .@class < .@groups; ++.@class) {
+		.@result = callsub(S_ClassQuotaState, .@class, .@count[.@class], .@offline);
+		if (.@result != 1) .@ready = 0;
+		mes .ClassName$[.@class] + " " + .@count[.@class] + " คน (Min " + .ClassMin[.@class] + " / Max "
+			+ .ClassMax[.@class] + ") " + (.@result == 1 ? "^008000ผ่าน^000000" : (.@result < 0 ? "^C00000ไม่ผ่าน^000000" : "^9A6100รอยืนยัน^000000"));
+		if (.@count[.@class])
+			mes .@members$[.@class];
+	}
+	if (.@count[.@groups])
+		mes "สายอื่น (" + .@count[.@groups] + " คน): " + .@members$[.@groups];
+	if (.@offline)
+		mes "ออฟไลน์ (ยังตรวจสายอาชีพไม่ได้): " + .@members$[.@groups + 1];
+	mes (.@ready ? "^008000พร้อมเริ่มการแข่งขัน^000000" : "^C00000ทีมยังไม่พร้อมเริ่มการแข่งขัน^000000");
+	return;
+
+S_Notice:
+	.Phase = 1;
+	.Deadline = gettimetick(0) + .NoticeMinutes * 60000;
+	announce "[Party GVG Arena] " + .TeamName$[0] + " พบ " + .TeamName$[1]
+		+ " เตรียมตัว " + .NoticeMinutes + " นาที ก่อนวาร์ปเข้าสนาม", bc_all;
+	return;
+
+S_StartPrep:
+	.Phase = 2;
+	.EverStarted = 1;
+	.Remaining[0] = .TeamSize;
+	.Remaining[1] = .TeamSize;
+	for (.@i = 0; .@i < .TeamSize * 2; ++.@i) .Alive[.@i] = 1;
+	arenagatezone .Map$, 0, 0;
+	callsub S_CloseWalls;
+	callsub S_ReturnToSides, 1;
+	arenagatezone .Map$, .GateX[0], .GateX[1];
+	arenashop("ArenaPotionLeft", .Party[0], 1000);
+	arenashop("ArenaPotionRight", .Party[1], 1000);
+	enablenpc "ArenaSupplyLeft";
+	enablenpc "ArenaSupplyRight";
+	.Deadline = gettimetick(0) + .PrepSeconds * 1000;
+	.LastSecond = .PrepSeconds;
+	mapannounce .Map$, "เริ่มการแข่งขันในอีก " + .PrepSeconds + " วินาที", bc_map;
+	return;
+
+S_Death:
+	.@victim = inarray(.Cid[0], getcharid(0));
+	if (.@victim < 0) return;
+	.@killer = inarray(.Aid[0], killerrid);
+	callsub S_Eliminate, .@victim, .@killer;
+	return;
+
+S_Eliminate:
+	.@victim = getarg(0);
+	.@killer = getarg(1);
+	if (!.Alive[.@victim]) return;
+	.@side = .@victim / .TeamSize;
+	.Alive[.@victim] = 0;
+	--.Remaining[.@side];
+	if (.@killer >= 0 && .@killer / .TeamSize != .@side)
+		mapannounce .Map$, "ผู้เล่น " + .Name$[.@killer] + " ทีม " + .TeamName$[.@killer / .TeamSize]
+			+ " สังหาร " + .Name$[.@victim] + " ทีม " + .TeamName$[.@side], bc_map;
+	else
+		mapannounce .Map$, "ผู้เล่น " + .Name$[.@victim] + " ทีม " + .TeamName$[.@side] + " ตกรอบ", bc_map;
+	mapannounce .Map$, "เหลือผู้เล่น " + .TeamName$[0] + " " + .Remaining[0] + " คน || "
+		+ .TeamName$[1] + " " + .Remaining[1] + " คน", bc_map;
+	return;
+
+S_Sweep:
+	for (.@i = 0; .@i < .TeamSize * 2; ++.@i) {
+		if (!.Alive[.@i]) continue;
+		if (!isloggedin(.Aid[.@i], .Cid[.@i])) {
+			callsub S_Eliminate, .@i, -1;
+			continue;
+		}
+		if (!attachrid(.Aid[.@i])) continue;
+		if (strcharinfo(3) != .Map$ || getcharid(1) != .Party[.@i / .TeamSize]) {
+			arenaclearpotions;
+			callsub S_Eliminate, .@i, -1;
+		} else if (isdead())
+			callsub S_Death;
+		detachrid;
+	}
+	return;
+
+S_EndRound:
+	.Phase = 4;
+	callsub S_CloseShops;
+	arenagatezone .Map$, 0, 0;
+	callsub S_CloseWalls;
+	callsub S_ReturnToSides, 0;
+	arenagatezone .Map$, .GateX[0], .GateX[1];
+	if (.Remaining[0] == 0 && .Remaining[1] == 0)
+		mapannounce .Map$, "[Party GVG Arena] ผลการแข่งขันรอบนี้เสมอ", bc_map;
+	else
+		mapannounce .Map$, "[Party GVG Arena] ผู้ชนะรอบนี้คือ " + .TeamName$[.Remaining[0] > 0 ? 0 : 1], bc_map;
+	mapannounce .Map$, "รอ GM สั่งเริ่มรอบใหม่หรือจบกิจกรรม", bc_map;
+	return;
+
+S_ReturnToSides:
+	for (.@i = 0; .@i < .TeamSize * 2; ++.@i) {
+		if (!isloggedin(.Aid[.@i], .Cid[.@i])) continue;
+		if (!attachrid(.Aid[.@i])) continue;
+		.@side = .@i / .TeamSize;
+		arenaclearpotions;
+		if (strcharinfo(3) == .Map$) {
+			arenaresetplayer;
+			warp .Map$, .StartX[.@side], .StartY;
+		} else if (getarg(0))
+			warp .Map$, .StartX[.@side], .StartY;
+		detachrid;
+	}
+	return;
+
+S_CloseShops:
+	arenashop("ArenaPotionLeft", 0);
+	arenashop("ArenaPotionRight", 0);
+	disablenpc "ArenaSupplyLeft";
+	disablenpc "ArenaSupplyRight";
+	return;
+
+S_CloseWalls:
+	if (!checkwall("PartyArenaLeftGate"))
+		setwall .Map$, .GateX[0], .GateY, 4, DIR_NORTH, 0, "PartyArenaLeftGate";
+	if (!checkwall("PartyArenaRightGate"))
+		setwall .Map$, .GateX[1], .GateY, 4, DIR_NORTH, 0, "PartyArenaRightGate";
+	return;
+
+S_RemoveWalls:
+	if (checkwall("PartyArenaLeftGate")) delwall "PartyArenaLeftGate";
+	if (checkwall("PartyArenaRightGate")) delwall "PartyArenaRightGate";
+	return;
+
+OnInit:
+	.Map$ = "2009rwc_08";
+	// Defaults restored on script reload or server restart.
+	.TeamSize = 7;
+	.NoticeMinutes = 5;
+	.PrepSeconds = 120;
+	// Match the order of ClassJob, ClassName, ClassMin and ClassMax.
+	setarray .ClassJob[0], Job_Swordman, Job_Archer, Job_Merchant, Job_Mage, Job_Thief, Job_Acolyte;
+	setarray .ClassName$[0], "Swordman", "Archer", "Merchant", "Mage", "Thief", "Acolyte";
+	setarray .ClassMin[0], 0, 0, 0, 1, 0, 1;
+	setarray .ClassMax[0], 3, 3, 3, 2, 2, 2;
+	setarray .GateX[0], 18, 81;
+	setarray .StartX[0], 10, 89;
+	.StartY = 49;
+	.GateY = 48;
+	waitingroom "Party GVG Arena", 0;
+	if (getmapusers(.Map$) < 0) end;
+	setmapflag .Map$, MF_PARTYARENA;
+	setmapflag .Map$, MF_GVG;
+	removemapflag .Map$, MF_GVG_NOPARTY;
+	setmapflag .Map$, MF_PARTYLOCK;
+	setmapflag .Map$, MF_LOADEVENT;
+	setmapflag .Map$, MF_NOSAVE;
+	setmapflag .Map$, MF_NOPENALTY;
+	setmapflag .Map$, MF_NODROP;
+	setmapflag .Map$, MF_NOBRANCH;
+	setmapflag .Map$, MF_NOTELEPORT;
+	setmapflag .Map$, MF_NOWARPTO;
+	setmapflag .Map$, MF_NORETURN;
+	callsub S_CloseShops;
+	arenagatezone .Map$, 0, 0;
+	callsub S_RemoveWalls;
+	// A script reload cancels the round. Clear any remaining players and supplies.
+	.@count = getmapunits(BL_PC, .Map$, .@previous[0]);
+	for (.@i = 0; .@i < .@count; ++.@i) {
+		if (!attachrid(.@previous[.@i])) continue;
+		arenaclearpotions;
+		arenaresetplayer;
+		warp "SavePoint", 0, 0;
+		detachrid;
+	}
+	bindatcmd "gvgagain", "Party Arena Control::OnGVGAgain", 99, 99;
+	bindatcmd "gvgend", "Party Arena Control::OnGVGEnd", 99, 99;
+	.Ready = 1;
+	initnpctimer;
+	end;
+}
+
+2009rwc_08,10,54,4	script	Arena Supplies::ArenaSupplyLeft	4_F_KAFRA1,{
+	.@side = (strnpcinfo(3) == "ArenaSupplyRight");
+	.@controller$ = "Party Arena Control";
+	.@phase = getvariableofnpc(.Phase, .@controller$);
+	if (.@phase != 2 || isdead()) end;
+	.@party = getvariableofnpc(.Party[.@side], .@controller$);
+	if (!.@party || getcharid(1) != .@party) end;
+	mes "[Arena Supplies]";
+	if (.@phase == 2) {
+		.@choice = select("เปิดร้าน Potion:เติม HP และ SP ให้เต็ม:ยกเลิก");
+		.@phase = getvariableofnpc(.Phase, .@controller$);
+		if (.@phase != 2 || isdead() || getcharid(1) != .@party) close;
+		if (.@choice == 2) {
+			percentheal 100,100;
+			mes "เติม HP และ SP แล้ว";
+			close;
+		}
+		if (.@choice == 3) close;
+	}
+	close2;
+	callshop (.@side ? "ArenaPotionRight" : "ArenaPotionLeft");
+	end;
+}
+
+2009rwc_08,89,54,4	duplicate(ArenaSupplyLeft)	Arena Supplies::ArenaSupplyRight	4_F_KAFRA1
+
+// The two shops are closed and empty at startup. arenashop sets the round price to 0.
+2009rwc_08,10,54,4	marketshop	Arena Potion Left::ArenaPotionLeft	-1,120017:1:0,120018:1:0
+2009rwc_08,89,54,4	marketshop	Arena Potion Right::ArenaPotionRight	-1,120017:1:0,120018:1:0

@@ -87,6 +87,8 @@ enum item_itemid : t_itemid
 	ITEMID_NEW_INSURANCE				= 6413,
 	ITEMID_STRANGE_EMBRYO				= 6415,
 	ITEMID_BLACKSMITH_BLESSING			= 6635,
+	ITEMID_ARENA_WHITE_POTION = 120017,
+	ITEMID_ARENA_BLUE_POTION = 120018,
 	ITEMID_STONE						= 7049,
 	ITEMID_FIRE_BOTTLE					= 7135,
 	ITEMID_ACID_BOTTLE					= 7136,
@@ -3830,6 +3832,10 @@ std::shared_ptr<item_data> itemdb_exists(t_itemid nameid);
 #define itemdb_traderight(n) (itemdb_search(n)->flag.trade_restriction)
 #define itemdb_viewid(n) (itemdb_search(n)->view_id)
 #define itemdb_autoequip(n) (itemdb_search(n)->flag.autoequip)
+inline bool itemdb_is_arena_potion(t_itemid id) {
+	return id == ITEMID_ARENA_WHITE_POTION || id == ITEMID_ARENA_BLUE_POTION;
+}
+
 #define itemdb_dropeffect(n) (itemdb_search(n)->flag.dropEffect)
 const char* itemdb_typename(enum item_types type);
 const char *itemdb_typename_ammo (e_ammo_type ammo);

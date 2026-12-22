@@ -24645,6 +24645,8 @@ BUILDIN_FUNC(mergeitem2) {
  * Update an entry from NPC shop.
  * npcshopupdate "<name>",<item_id>,<price>{,<stock>}
  **/
+#include "party_arena_script.inc"
+
 // npcmarkettimed("<shop>", <close Unix timestamp>{,<item ID>,<new stock>,<price>})
 BUILDIN_FUNC(npcmarkettimed) {
 #if PACKETVER >= 20131223
@@ -29120,6 +29122,10 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(mergeitem,"?"),
 	BUILDIN_DEF(mergeitem2,"??"),
 	BUILDIN_DEF(npcmarkettimed,"si???"),
+	BUILDIN_DEF(arenashop,"si?"),
+	BUILDIN_DEF(arenagatezone,"sii"),
+	BUILDIN_DEF(arenaclearpotions,""),
+	BUILDIN_DEF(arenaresetplayer,""),
 	BUILDIN_DEF(npcshopupdate,"sii?"),
 	BUILDIN_DEF(getattachedrid,""),
 	BUILDIN_DEF(getvar,"vi"),

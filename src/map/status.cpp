@@ -1849,6 +1849,18 @@ int32 status_damage(block_list *src,block_list *target,int64 dhp, int64 dsp, int
 
 	nullpo_ret(target);
 
+	// Delayed damage and player summons must obey the same arena rules as new casts.
+	if (src && target->type == BL_PC && (hp > 0 || sp > 0 || ap > 0) &&
+		map_getmapflag(target->m, MF_PARTYARENA)) {
+		const auto* owner = battle_get_master(src);
+		if (owner && owner->type == BL_PC && owner != target) {
+			const int32 party = status_get_party_id(owner);
+			if (owner->m != target->m || !party_arena_can_reach(*owner, target->x) ||
+				(party != 0 && party == status_get_party_id(target)))
+				return 0;
+		}
+	}
+
 	if(sp && !(target->type&BL_CONSUME))
 		sp = 0; // Not a valid SP target.
 
@@ -2331,10 +2343,12 @@ int32 status_percent_change(block_list *src, block_list *target, int8 hp_rate, i
  * @param per_ap: Percentage of AP to revive with
  * @return Successful (1) or Invalid target (0)
  */
-int32 status_revive(block_list *bl, unsigned char per_hp, unsigned char per_sp, unsigned char per_ap)
+int32 status_revive(block_list *bl, unsigned char per_hp, unsigned char per_sp, unsigned char per_ap, bool arena_reset)
 {
 	uint32 hp, sp, ap;
 	if (!status_isdead(*bl)) return 0;
+	if (!arena_reset && bl->type == BL_PC && map_getmapflag(bl->m, MF_PARTYARENA))
+		return 0;
 
 	status_data* status = status_get_status_data(*bl);
 

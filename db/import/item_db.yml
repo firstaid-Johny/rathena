@@ -1357,3 +1357,39 @@ Body:
       NoGuildStorage: true
     Script: |
       sc_start SC_ITEMBOOST,1800000,50;
+
+  # Party GVG Arena supplies
+  - Id: 120017
+    AegisName: Arena_White_Potion
+    Name: "[GVG] White Potion"
+    Type: Healing
+    Weight: 0
+    Trade:
+      NoDrop: true
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoStorage: true
+      NoGuildStorage: true
+      NoMail: true
+      NoAuction: true
+    Script: |
+      if (strcharinfo(3) != "2009rwc_08") end;
+      itemheal rand(325,405),0;
+  - Id: 120018
+    AegisName: Arena_Blue_Potion
+    Name: "[GVG] Blue Potion"
+    Type: Healing
+    Weight: 0
+    Trade:
+      NoDrop: true
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoStorage: true
+      NoGuildStorage: true
+      NoMail: true
+      NoAuction: true
+    Script: |
+      if (strcharinfo(3) != "2009rwc_08") end;
+      itemheal 0,rand(40,60);

@@ -201,6 +201,8 @@ struct npc_data : public block_list {
 			bool discount;
 			bool timed_single_sale;
 			int64 timed_sale_deadline;
+			bool arena_supply;
+			int32 arena_party_id;
 		} shop;
 		struct {
 			int16 xs,ys; // OnTouch area radius

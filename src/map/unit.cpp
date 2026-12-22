@@ -1187,6 +1187,8 @@ bool unit_movepos(block_list *bl, int16 dst_x, int16 dst_y, int32 easy, bool che
 	unit_stop_walking( bl, USW_FIXPOS );
 	unit_stop_attack(bl);
 
+	if (!party_arena_can_reach(*bl, dst_x))
+		return false;
 	if( checkpath && (map_getcell(bl->m,dst_x,dst_y,CELL_CHKNOPASS) || !path_search(nullptr,bl->m,bl->x,bl->y,dst_x,dst_y,easy,CELL_CHKNOREACH)) )
 		return false; // Unreachable
 
@@ -2205,6 +2207,8 @@ int32 unit_skilluse_id2(block_list *src, int32 target_id, uint16 skill_id, uint1
 
 	if( !target || src->m != target->m || !src->prev || !target->prev )
 		return 0;
+	if (!party_arena_can_reach(*src, target->x))
+		return 0;
 
 	if( battle_config.ksprotection && sd && mob_ksprotected(src, target) )
 		return 0;
@@ -2619,6 +2623,8 @@ int32 unit_skilluse_pos2( block_list *src, int16 skill_x, int16 skill_y, uint16 
 
 	if (!src->prev)
 		return 0; // Not on the map
+	if (!party_arena_can_reach(*src, skill_x))
+		return 0;
 
 	if(status_isdead(*src))
 		return 0;

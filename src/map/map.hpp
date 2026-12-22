@@ -698,6 +698,8 @@ enum e_mapflag : int16 {
 	MF_NOMACROCHECKER,
 	MF_INVINCIBLE_TIME,
 	MF_UNARMED,
+	MF_PARTYARENA,
+	MF_PARTYARENAPREP,
 	MF_MAX
 };
 
@@ -823,6 +825,8 @@ struct map_data {
 	char name[MAP_NAME_LENGTH];
 	uint16 index; // The map index used by the mapindex* functions.
 	struct mapcell* cell; // Holds the information of each map cell (nullptr if the map is not on this map-server).
+	int16 party_arena_left_gate = 0;
+	int16 party_arena_right_gate = 0;
 	block_list **block;
 	block_list **block_mob;
 	int16 m;
@@ -876,6 +880,16 @@ struct map_data {
 private:
 	std::vector<int32> flags;
 };
+
+// In preparation, casts and movement must stay on the unit's side of the gates.
+inline bool party_arena_can_reach(const block_list& from, int32 x) {
+	const auto* mapdata = map_getmapdata(from.m);
+	if (!mapdata || !mapdata->getMapFlag(MF_PARTYARENAPREP))
+		return true;
+	const auto left = mapdata->party_arena_left_gate;
+	const auto right = mapdata->party_arena_right_gate;
+	return (from.x < left && x < left) || (from.x > right && x > right);
+}
 
 /// Stores information about a remote map (for multi-mapserver setups).
 /// Beginning of data structure matches 'map_data', to allow typecasting.

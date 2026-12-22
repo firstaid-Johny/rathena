@@ -7955,6 +7955,8 @@ int32 battle_check_target( const block_list* src, const block_list* target, int3
 	}
 
 	const map_data* mapdata = map_getmapdata(m);
+	if (mapdata->getMapFlag(MF_PARTYARENAPREP) && !party_arena_can_reach(*s_bl, target->x))
+		return 0;
 
 	switch( target->type ) { // Checks on actual target
 		case BL_PC: {
@@ -8187,6 +8189,15 @@ int32 battle_check_target( const block_list* src, const block_list* target, int3
 		return (flag&state)?1:-1;
 	}
 
+	if (mapdata->getMapFlag(MF_PARTYARENA) && s_bl->type == BL_PC && t_bl->type == BL_PC) {
+		const int32 party = status_get_party_id(s_bl);
+		const int32 target_party = status_get_party_id(t_bl);
+		if (!party || !target_party)
+			return 0;
+		// Party membership controls rivalry even when both sides share a guild.
+		const auto relation = party == target_party ? (BCT_PARTY | BCT_GUILD) : BCT_ENEMY;
+		return (flag & relation) ? 1 : -1;
+	}
 	if( mapdata_flag_vs(mapdata) )
 	{ //Check rivalry settings.
 		int32 sbg_id = 0, tbg_id = 0;

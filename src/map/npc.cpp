@@ -2801,6 +2801,51 @@ static int32 npc_buylist_sub(map_session_data* sd, std::vector<s_npc_buy_list>& 
  * @return result code for clif_parse_NpcBuyListSend/clif_npc_market_purchase_ack
  */
 #if PACKETVER >= 20131223
+static e_purchase_result npc_buy_arena_supply(map_session_data& sd, npc_data& nd, std::vector<s_npc_buy_list>& orders) {
+	using Result = e_purchase_result;
+	if (!sd.state.trading || pc_isdead(&sd) || sd.m != nd.m || !map_getmapflag(sd.m, MF_PARTYARENA) ||
+		!nd.u.shop.arena_party_id || sd.status.party_id != nd.u.shop.arena_party_id ||
+		nd.u.shop.timed_sale_deadline <= time(nullptr) || orders.size() > 2)
+		return Result::PURCHASE_FAIL_COUNT;
+
+	// A rental order occupies one inventory slot per item type. Validate the whole order first.
+	if (pc_inventoryblank(&sd) < orders.size())
+		return Result::PURCHASE_FAIL_COUNT;
+	std::vector<npc_item_list*> stock;
+	for (auto& order : orders) {
+		int32 index;
+		ARR_FIND(0, nd.u.shop.count, index, nd.u.shop.shop_item[index].nameid == order.nameid);
+		if (index == nd.u.shop.count || order.qty <= 0 || order.qty > MAX_AMOUNT || !itemdb_is_arena_potion(order.nameid))
+			return Result::PURCHASE_FAIL_COUNT;
+		auto* row = &nd.u.shop.shop_item[index];
+		const auto data = item_db.find(row->nameid);
+		if (!data || data->type != IT_HEALING || data->weight != 0 || row->value != 0 || row->qty < order.qty ||
+			std::find(stock.begin(), stock.end(), row) != stock.end())
+			return Result::PURCHASE_FAIL_COUNT;
+		stock.push_back(row);
+	}
+
+	const auto expiry = static_cast<uint32>(time(nullptr) + 600);
+	std::vector<int16> added;
+	for (size_t i = 0; i < orders.size(); ++i) {
+		const auto& order = orders[i];
+		item potion{};
+		potion.nameid = order.nameid;
+		potion.identify = 1;
+		potion.expire_time = expiry;
+		potion.bound = BOUND_CHAR;
+		if (pc_additem(&sd, &potion, order.qty, LOG_TYPE_NPC) != ADDITEM_SUCCESS) {
+			for (size_t j = 0; j < added.size(); ++j)
+				pc_delitem(&sd, added[j], orders[j].qty, 0, 0, LOG_TYPE_NPC);
+			return Result::PURCHASE_FAIL_COUNT;
+		}
+		added.push_back(sd.last_addeditem_index);
+	}
+	for (size_t i = 0; i < orders.size(); ++i)
+		stock[i]->qty -= orders[i].qty;
+	return Result::PURCHASE_SUCCEED;
+}
+
 static e_purchase_result npc_buy_timed_market(map_session_data& sd, npc_data& nd, std::vector<s_npc_buy_list>& orders) {
 	if (!sd.state.trading || nd.m != sd.m || nd.u.shop.timed_sale_deadline <= time(nullptr) || orders.front().qty <= 0)
 		return e_purchase_result::PURCHASE_FAIL_COUNT;
@@ -2885,6 +2930,8 @@ e_purchase_result npc_buylist( map_session_data* sd, std::vector<s_npc_buy_list>
 		return e_purchase_result::PURCHASE_FAIL_COUNT;
 	}
 #if PACKETVER >= 20131223
+	if (nd->subtype == NPCTYPE_MARKETSHOP && nd->u.shop.arena_supply)
+		return npc_buy_arena_supply(*sd, *nd, item_list);
 	if (nd->subtype == NPCTYPE_MARKETSHOP && nd->u.shop.timed_single_sale)
 		return npc_buy_timed_market(*sd, *nd, item_list);
 #endif

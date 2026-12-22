@@ -537,6 +537,8 @@
 	export_constant(MF_NOMACROCHECKER);
 	export_constant(MF_INVINCIBLE_TIME);
 	export_constant(MF_UNARMED);
+	export_constant(MF_PARTYARENA);
+	export_constant(MF_PARTYARENAPREP);
 
 	/* setcell types */
 	export_constant(CELL_WALKABLE);
