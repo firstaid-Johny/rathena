@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "unit.hpp"
+#include <common/fa_perf.hpp>
 
 #include <cstdlib>
 #include <cstring>
@@ -542,6 +543,7 @@ int32 unit_walktoxy_ontouch(block_list *bl, va_list ap)
  */
 static TIMER_FUNC(unit_walktoxy_timer)
 {
+	fa_perf::Scope perf_scope(fa_perf::Walk);
 	block_list *bl = map_id2bl(id);
 
 	if(bl == nullptr)
@@ -3364,6 +3366,7 @@ static int32 unit_attack_timer_sub(block_list* src, int32 tid, t_tick tick)
  * @return 0
  */
 static TIMER_FUNC(unit_attack_timer){
+	fa_perf::Scope perf_scope(fa_perf::Attack);
 	block_list *bl;
 
 	bl = map_id2bl(id);

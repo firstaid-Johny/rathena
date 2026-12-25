@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "core.hpp"
+#include <common/fa_perf.hpp>
 
 #include <cstdlib>
 #include <csignal>
@@ -386,9 +387,12 @@ int32 Core::start( int32 argc, char **argv ){
 		if( !this->m_run_once ){
 			// Main runtime cycle
 			while( this->get_status() == e_core_status::RUNNING ){
+				fa_perf::Loop perf_loop;
 				t_tick next = do_timer( gettick_nocache() );
+				perf_loop.after_timers();
 
 				this->handle_main( next );
+				perf_loop.finish();
 			}
 		}
 #endif

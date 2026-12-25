@@ -1,5 +1,6 @@
 // Copyright (c) rAthena Dev Teams - Licensed under GNU GPL
 #include "item_craft.hpp"
+#include <common/fa_perf.hpp>
 #include "collection_ui.hpp"
 #include <algorithm>
 #include <map>
@@ -260,9 +261,12 @@ bool item_craft_request(map_session_data& sd, uint64 token, uint16 recipe_id, t_
     return finish(success ? 0 : 1);
 }
 
+#include "monster_info.inc"
+
 void clif_parse_item_craft(int32 fd, map_session_data* sd) {
     if (!sd) return;
     const auto* packet = reinterpret_cast<const PACKET_CZ_ITEM_CRAFT*>(RFIFOP(fd, 0));
+    if(packet->recipe==0xfe01){monster_info::request(*sd,packet->booster,packet->token);return;}
     if((packet->recipe&0xff00)==0xff00){collection_ui_request(*sd,packet->token,packet->recipe&0xff,packet->booster);return;}
     item_craft_request(*sd, packet->token, packet->recipe, packet->booster);
 }

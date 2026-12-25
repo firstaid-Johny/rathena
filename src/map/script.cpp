@@ -8,6 +8,7 @@
 //#define DEBUG_DUMP_STACK
 
 #include "script.hpp"
+#include <common/fa_perf.hpp>
 
 #include <algorithm>
 #include <unordered_map>
@@ -4383,6 +4384,7 @@ void script_attach_state(struct script_state* st){
  *------------------------------------------*/
 void run_script_main(struct script_state *st)
 {
+	fa_perf::Scope perf_scope(fa_perf::Script);
 	int32 cmdcount = script_config.check_cmdcount;
 	int32 gotocount = script_config.check_gotocount;
 	TBL_PC *sd;

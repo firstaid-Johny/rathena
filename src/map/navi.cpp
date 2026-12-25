@@ -653,3 +653,171 @@ void navi_create_lists() {
 }
 
 #endif
+
+#ifndef MAP_GENERATOR
+#include "navi.hpp"
+#include "map.hpp"
+#include "mob.hpp"
+#include "npc.hpp"
+#include <common/showmsg.hpp>
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <vector>
+
+namespace {
+struct Portal {
+	int id, from, x, y, to, tx, ty;
+};
+struct Destination {
+	int id, x, y;
+};
+struct Area {
+	std::vector<Portal> exits;
+	std::vector<Destination> npcs;
+	bool monsters = false;
+};
+
+std::string nav_label(std::string value) {
+	value.resize(value.find('\0') == std::string::npos ? value.size() : value.find('\0'));
+	for (char& ch : value)
+		if (static_cast<unsigned char>(ch) < 32)
+			ch = ' ';
+	return value;
+}
+
+// One flood per arrival, shared by every NPC and exit on the destination map.
+void write_distances(std::ostream& out, const Portal& entrance, const Area& area) {
+	const auto* m = map_getmapdata(entrance.to);
+	const int w = m->xs, h = m->ys;
+	auto open = [=](int x, int y) {
+		return x >= 0 && y >= 0 && x < w && y < h && m->cell[y*w+x].walkable;
+	};
+	if (!open(entrance.tx, entrance.ty))
+		return;
+	std::vector<int> distance(w*h, -1);
+	std::vector<int> queue{entrance.ty*w + entrance.tx};
+	distance[queue.front()] = 0;
+	for (size_t i = 0; i < queue.size(); ++i) {
+		const int cell = queue[i], x = cell % w, y = cell / w;
+		for (int dy = -1; dy <= 1; ++dy) {
+			for (int dx = -1; dx <= 1; ++dx) {
+				const int next = cell + dy*w + dx;
+				if (!open(x+dx,y+dy) || distance[next] >= 0)
+					continue;
+				if (dx && dy && (!open(x+dx,y) || !open(x,y+dy)))
+					continue;
+				distance[next] = distance[cell]+1;
+				queue.push_back(next);
+			}
+		}
+	}
+	for (const auto& exit : area.exits) {
+		if (open(exit.x,exit.y) && distance[exit.y*w+exit.x] >= 0)
+			out << "E\t" << entrance.id << '\t' << exit.id << '\t' << distance[exit.y*w+exit.x] << '\n';
+	}
+	for (const auto& npc : area.npcs) {
+		if (open(npc.x,npc.y) && distance[npc.y*w+npc.x] >= 0)
+			out << "D\t" << npc.id << '\t' << map_getmapdata(entrance.from)->name << '\t'
+				<< entrance.id << '\t' << distance[npc.y*w+npc.x] << '\n';
+	}
+}
+}
+
+void publish_navigation() {
+	std::ifstream layout("db/import/navigation_world.tsv");
+	if (!layout) {
+		ShowWarning("Navigation: missing db/import/navigation_world.tsv\n");
+		return;
+	}
+	std::ostringstream out;
+	out << "FA-NAV-1\n";
+	std::vector<Area> areas(map_num);
+	auto valid = [](int id) {
+		return id >= 0 && id < map_num && map_getmapdata(id)->instance_id == 0;
+	};
+	int id = 10000;
+	for (const auto& entry : mob_spawn_data) {
+		const auto mob = mob_db.find(entry.first);
+		if (!mob)
+			continue;
+		for (const auto& spawn : entry.second) {
+			const int m = map_mapindex2mapid(spawn.mapindex);
+			if (!valid(m) || !spawn.qty)
+				continue;
+			areas[m].monsters = true;
+			// Representative values for the native scarcity indicator. Never publish exact counts.
+			const uint32 density = spawn.qty <= 10 ? 1 : spawn.qty <= 30 ? 20 : 100;
+			const uint32 appearance = (density << 16) | (mob->vd.look[LOOK_BASE] & 0xffff);
+			const uint32 attributes = ((mob->status.ele_lv * 20 + mob->status.def_ele) << 16)
+				| (mob->status.size << 8) | mob->status.race;
+			out << "B\t" << map_getmapdata(m)->name << '\t' << ++id << '\t' << (mob->mexp ? 301 : 300)
+				<< '\t' << appearance << '\t' << nav_label(mob->jname) << '\t' << nav_label(mob->sprite)
+				<< '\t' << mob->lv << '\t' << attributes << '\n';
+		}
+	}
+	for (int m = 0; m < map_num; ++m) {
+		if (!valid(m))
+			continue;
+		const auto* area = map_getmapdata(m);
+		out << "M\t" << area->name << '\t' << (areas[m].monsters ? 5005 : 5001)
+			<< '\t' << area->xs << '\t' << area->ys << '\n';
+		for (int i = 0; i < area->npc_num; ++i) {
+			const auto* nd = area->npc[i];
+			if (!nd || nd->is_invisible || nd->dynamicnpc.owner_char_id || (nd->sc.option & OPTION_CLOAK))
+				continue;
+			if (nd->subtype == NPCTYPE_WARP) {
+				const auto& dest = nd->u.warp;
+				const int to = map_mapindex2mapid(dest.mapindex);
+				if (!valid(to) || dest.xs < 0 || dest.ys < 0 || nd->x <= 0 || nd->y <= 0)
+					continue;
+				areas[m].exits.push_back({++id,m,nd->x,nd->y,to,dest.x,dest.y});
+				out << "W\t" << area->name << '\t' << id << '\t' << nd->x << '\t' << nd->y << '\t'
+					<< map_getmapdata(to)->name << '\t' << dest.x << '\t' << dest.y << '\n';
+				continue;
+			}
+			if (nd->class_ < 0 || nd->class_ == JT_HIDDEN_NPC || nd->class_ == JT_HIDDEN_WARP_NPC ||
+				nd->class_ == JT_GUILD_FLAG || nd->x <= 0 || nd->y <= 0)
+				continue;
+			const std::string name = nav_label(nd->name);
+			const auto display = name.substr(0,name.find('#'));
+			if (display.empty())
+				continue;
+			areas[m].npcs.push_back({++id,nd->x,nd->y});
+			out << "N\t" << area->name << '\t' << id << '\t'
+				<< (nd->subtype == NPCTYPE_SHOP || nd->subtype == NPCTYPE_CASHSHOP ? 102 : 101)
+				<< '\t' << nd->class_ << '\t' << display << '\t' << nd->x << '\t' << nd->y << '\n';
+		}
+	}
+	for (const auto& area : areas)
+		for (const auto& portal : area.exits)
+			write_distances(out,portal,areas[portal.to]);
+
+	// Field rectangles belong to the server. Only publish fields loaded in this process.
+	std::string row;
+	while (std::getline(layout,row)) {
+		if (!row.empty() && row.back() == '\r')
+			row.pop_back();
+		if (row.compare(0,2,"F\t") == 0) {
+			const auto end = row.find('\t',2);
+			if (end == std::string::npos || !valid(map_mapname2mapid(row.substr(2,end-2).c_str())))
+				continue;
+		} else if (row.compare(0,2,"P\t") && row.compare(0,2,"G\t"))
+			continue;
+		out << row << '\n';
+	}
+	out << "END\n";
+	const auto bytes = out.str();
+	std::ofstream file("navigation.tsv.tmp",std::ios::binary | std::ios::trunc);
+	file.write(bytes.data(),bytes.size());
+	file.close();
+	std::error_code error;
+	if (file)
+		std::filesystem::rename("navigation.tsv.tmp","navigation.tsv",error);
+	if (!file || error)
+		ShowWarning("Navigation: could not publish navigation.tsv\n");
+	else
+		ShowStatus("Navigation: published %d objects (%zu bytes).\n",id-10000,bytes.size());
+}
+#endif

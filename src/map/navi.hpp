@@ -6,6 +6,10 @@
 
 #include <config/core.hpp>
 
+#ifndef MAP_GENERATOR
+void publish_navigation();
+#endif
+
 #ifdef MAP_GENERATOR
 struct navi_pos {
 	int32 m;

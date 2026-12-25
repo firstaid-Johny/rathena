@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "sql.hpp"
+#include <common/fa_perf.hpp>
 
 #include <cstdlib>// strtoul
 
@@ -260,6 +261,7 @@ int32 Sql_Query(Sql* self, const char* query, ...)
 /// Executes a query.
 int32 Sql_QueryV(Sql* self, const char* query, va_list args)
 {
+	fa_perf::Scope perf_sql(fa_perf::Sql);
 	if( self == nullptr )
 		return SQL_ERROR;
 
@@ -287,6 +289,7 @@ int32 Sql_QueryV(Sql* self, const char* query, va_list args)
 /// Executes a query.
 int32 Sql_QueryStr(Sql* self, const char* query)
 {
+	fa_perf::Scope perf_sql(fa_perf::Sql);
 	if( self == nullptr )
 		return SQL_ERROR;
 
@@ -734,6 +737,7 @@ int32 SqlStmt::BindParam(size_t idx, enum SqlDataType buffer_type, void* buffer,
 
 /// Executes the prepared statement.
 int32 SqlStmt::Execute(){
+	fa_perf::Scope perf_sql(fa_perf::Sql);
 	this->FreeResult();
 
 	if( ( this->bind_params && mysql_stmt_bind_param( this->stmt, this->params ) ) ||

@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "status.hpp"
+#include <common/fa_perf.hpp>
 
 #include <cmath>
 #include <cstdlib>
@@ -5483,6 +5484,7 @@ int32 status_calc_pc_sub(map_session_data* sd, uint8 opt)
 
 /// Intermediate function since C++ does not have a try-finally syntax
 int32 status_calc_pc_( map_session_data* sd, uint8 opt ){
+	fa_perf::Scope perf_scope(fa_perf::Status);
 	// Save the old script the player was attached to
 	struct script_state* previous_st = sd->st;
 

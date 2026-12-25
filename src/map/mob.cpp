@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "mob.hpp"
+#include <common/fa_perf.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -35,6 +36,7 @@
 #include "map.hpp"
 #include "mercenary.hpp"
 #include "npc.hpp"
+#include "navi.hpp"
 #include "party.hpp"
 #include "path.hpp"
 #include "pc.hpp"
@@ -2458,6 +2460,7 @@ static int32 mob_ai_sub_lazy(mob_data *md, va_list args)
  * Negligent processing for mob outside PC field of view   (interval timer function)
  *------------------------------------------*/
 static TIMER_FUNC(mob_ai_lazy){
+	fa_perf::Scope perf_scope(fa_perf::AI);
 	map_foreachmob(mob_ai_sub_lazy,tick);
 	return 0;
 }
@@ -2466,6 +2469,7 @@ static TIMER_FUNC(mob_ai_lazy){
  * Serious processing for mob in PC field of view   (interval timer function)
  *------------------------------------------*/
 static TIMER_FUNC(mob_ai_hard){
+	fa_perf::Scope perf_scope(fa_perf::AI);
 
 	if (battle_config.mob_ai&0x20)
 		map_foreachmob(mob_ai_sub_lazy,tick);
@@ -7390,6 +7394,9 @@ void mob_reload(void) {
 	mob_db_load(true);
 	map_foreachmob(mob_reload_sub);
 	map_foreachnpc(mob_reload_sub_npc);
+#ifndef MAP_GENERATOR
+	publish_navigation();
+#endif
 }
 
 /**

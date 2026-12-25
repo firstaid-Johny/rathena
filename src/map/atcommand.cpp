@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <limits>
 #include <set>
+#include <vector>
 #include <unordered_map>
 
 #include <common/cbasetypes.hpp>
@@ -8941,6 +8942,91 @@ ACMD_FUNC(whodrops)
 	return 0;
 }
 
+// Resolve a fresh first hop from loaded walking portals. Never retain NPC pointers across reloads.
+static const npc_data* navwalk_first_portal(map_session_data& sd, int16 destination) {
+	struct Step {
+		int16 map_id;
+		const npc_data* first;
+	};
+	std::vector<Step> pending{{sd.m, nullptr}};
+	std::vector<bool> visited(map_num, false);
+	visited[sd.m] = true;
+	const int32 group = pc_get_group_level(&sd);
+	for (size_t i = 0; i < pending.size(); ++i) {
+		const Step step = pending[i];
+		const auto* area = map_getmapdata(step.map_id);
+		for (int32 j = 0; j < area->npc_num_warp; ++j) {
+			const auto* portal = area->npc[j];
+			if (!portal || portal->subtype != NPCTYPE_WARP || portal->is_invisible ||
+				portal->x <= 0 || portal->y <= 0 || npc_is_cloaked(portal, &sd) ||
+				npc_is_hidden_dynamicnpc(*portal, sd))
+				continue;
+
+			const int16 next = map_mapindex2mapid(portal->u.warp.mapindex);
+			if (next < 0 || next >= map_num || visited[next] || map_getmapdata(next)->instance_id ||
+				!pc_job_can_entermap(static_cast<e_job>(sd.status.class_), next, group))
+				continue;
+
+			const auto* first = step.first ? step.first : portal;
+			if (next == destination)
+				return first;
+			visited[next] = true;
+			pending.push_back({next, first});
+		}
+	}
+	return nullptr;
+}
+
+void navwalk_update(map_session_data& sd) {
+	const auto key = add_str("@navwalk_mapindex");
+	const auto target = pc_readreg(&sd, key);
+	if (target <= 0)
+		return;
+
+	const int16 destination = map_mapindex2mapid(static_cast<uint16>(target));
+	if (destination == sd.m) {
+		pc_setreg(&sd, key, 0);
+		clif_displaymessage(sd.fd, "Navigator: destination map reached.");
+		return;
+	}
+	const auto* portal = destination >= 0 && destination < map_num && sd.m >= 0 && sd.m < map_num
+		? navwalk_first_portal(sd, destination) : nullptr;
+	if (!portal) {
+		pc_setreg(&sd, key, 0);
+		clif_displaymessage(sd.fd, "Navigator: no walking portal route found.");
+		return;
+	}
+
+	const char* current = map_getmapdata(sd.m)->name;
+	clif_navigateTo(&sd, current, portal->x, portal->y, NAV_NONE, true, 0);
+	char info[128];
+	snprintf(info, sizeof(info), "Navigator: %s (%d, %d) -> %s", current, portal->x, portal->y,
+		mapindex_id2name(portal->u.warp.mapindex));
+	clif_displaymessage(sd.fd, info);
+}
+
+#include "performance.inc"
+
+ACMD_FUNC(navwalk) {
+	if (!message || !*message) {
+		clif_displaymessage(fd, "Usage: @navwalk <map> | @navwalk stop");
+		return -1;
+	}
+	if (strcmpi(message, "stop") == 0) {
+		pc_setreg(sd, add_str("@navwalk_mapindex"), 0);
+		clif_displaymessage(fd, "Navigator: automatic guidance stopped.");
+		return 0;
+	}
+	const int16 destination = map_mapname2mapid(message);
+	if (destination < 0 || destination >= map_num || map_getmapdata(destination)->instance_id) {
+		clif_displaymessage(fd, "Navigator: unknown or unavailable map.");
+		return -1;
+	}
+	pc_setreg(sd, add_str("@navwalk_mapindex"), map_id2index(destination));
+	navwalk_update(*sd);
+	return 0;
+}
+
 ACMD_FUNC(whereis)
 {
 	uint16 mob_ids[MAX_SEARCH] = {0}, count;
@@ -12335,6 +12421,8 @@ void atcommand_basecommands(void) {
 		ACMD_DEF(rates),
 		ACMD_DEF(iteminfo),
 		ACMD_DEF(whodrops),
+		ACMD_DEF(navwalk),
+		ACMD_DEF(perf),
 		ACMD_DEF(whereis),
 		ACMD_DEF(mapflag),
 		ACMD_DEF(me),

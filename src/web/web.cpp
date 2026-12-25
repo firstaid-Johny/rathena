@@ -4,6 +4,8 @@
 #include "web.hpp"
 
 #include <chrono>
+#include <fstream>
+#include <sstream>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -482,6 +484,17 @@ bool WebServer::initialize( int32 argc, char* argv[] ){
 	http_server->set_pre_routing_handler(cors_handler);
 
 	// set up routes
+	http_server->Get("/navigation/v1", [](const httplib::Request&, httplib::Response& response) {
+		std::ifstream file("navigation.tsv", std::ios::binary);
+		if (!file) {
+			response.status = 503;
+			return;
+		}
+		std::ostringstream catalog;
+		catalog << file.rdbuf();
+		response.set_header("Cache-Control", "no-store");
+		response.set_content(catalog.str(), "application/octet-stream");
+	});
 	http_server->Post("/charconfig/load", charconfig_load);
 	http_server->Post("/charconfig/save", charconfig_save);
 	http_server->Post("/emblem/download", emblem_download);

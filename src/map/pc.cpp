@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "pc.hpp"
+#include <common/fa_perf.hpp>
 #include "collection_ui.hpp"
 
 #include <cmath>
@@ -13471,6 +13472,7 @@ void pc_setsavepoint(map_session_data *sd, int16 mapindex,int32 x,int32 y)
  * Save 1 player data at autosave interval
  *------------------------------------------*/
 static TIMER_FUNC(pc_autosave){
+	fa_perf::Scope perf_scope(fa_perf::Autosave);
 	int32 interval;
 	struct s_mapiterator* iter;
 	map_session_data* sd;

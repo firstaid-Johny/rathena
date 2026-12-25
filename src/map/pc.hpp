@@ -571,6 +571,7 @@ public:
     std::vector<uint16> refine_effect_hat_effects; // Persistent, separately owned native visuals.
 
     // Transient crafting authorization. No SQL fields or recurring timer.
+    t_tick monster_info_next = 0;
     bool item_craft_transaction = false; // Defer quest/bonus callbacks until a craft commit finishes.
     uint64 item_craft_token = 0;
 	// One-shot card effects belong to this session, never a subsequent login.

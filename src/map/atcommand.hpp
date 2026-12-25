@@ -23,6 +23,8 @@ enum AtCommandType : uint8 {
 
 typedef int32 (*AtCommandFunc)(const int32 fd, map_session_data* sd, const char* command, const char* message);
 
+void navwalk_update(map_session_data& sd);
+void map_performance_start();
 bool is_atcommand(const int32 fd, map_session_data* sd, const char* message, int32 type);
 
 void do_init_atcommand(void);

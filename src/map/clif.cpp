@@ -11048,6 +11048,12 @@ void clif_parse_LoadEndAck(int32 fd,map_session_data *sd)
 		}
 
 		if (!sd->state.autotrade) { // Don't trigger NPC event or opening vending/buyingstore will be failed
+			// Bind Monster Info cache to the entering character, including when its UI is closed.
+			PACKET_ZC_ITEM_CRAFT owner{};
+			owner.packetType = HEADER_ZC_ITEM_CRAFT;
+			owner.version = 1;
+			owner.data = (uint64{0xfc16} << 48) | static_cast<uint32>(sd->status.char_id);
+			clif_send(&owner, sizeof(owner), sd, SELF);
 			npc_script_event( *sd, NPCE_LOGIN );
 			pc_collection_load(*sd);
 		}
@@ -11197,6 +11203,9 @@ void clif_parse_LoadEndAck(int32 fd,map_session_data *sd)
 		clif_openvending( *sd );
 		clif_showvendingboard( *sd );
 	}
+
+	if (!sd->state.autotrade)
+		navwalk_update(*sd);
 
 	// Don't trigger NPC event or opening vending/buyingstore will be failed
 	if(!sd->state.autotrade && mapdata->getMapFlag(MF_LOADEVENT)) // Lance

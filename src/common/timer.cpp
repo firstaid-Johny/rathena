@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "timer.hpp"
+#include <common/fa_perf.hpp>
 
 #include <cstdlib>
 #include <cstring>
@@ -373,6 +374,7 @@ t_tick do_timer(t_tick tick)
 
 		if( timer_data[tid].func )
 		{
+			if (fa_perf::active) fa_perf::active->late.add(-double(diff));
 			if( diff < -1000 )
 				// timer was delayed for more than 1 second, use current tick instead
 				timer_data[tid].func(tid, tick, timer_data[tid].id, timer_data[tid].data);

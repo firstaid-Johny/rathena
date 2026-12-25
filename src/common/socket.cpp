@@ -2,6 +2,7 @@
 // For more information, see LICENCE in the main folder
 
 #include "socket.hpp"
+#include <common/fa_perf.hpp>
 
 #include <cstdlib>
 
@@ -393,6 +394,7 @@ int32 recv_to_fifo(int32 fd)
 	}
 
 	session[fd]->rdata_size += len;
+	if (fa_perf::active && !session[fd]->flag.server) fa_perf::active->received += len;
 	session[fd]->rdata_tick = last_tick;
 #ifdef SHOW_SERVER_STATS
 	socket_data_i += len;
@@ -416,6 +418,7 @@ int32 send_from_fifo(int32 fd)
 		return 0; // nothing to send
 
 	len = sSend(fd, (const char *) session[fd]->wdata, (int32)session[fd]->wdata_size, MSG_NOSIGNAL);
+	if (len == SOCKET_ERROR && sErrno == S_EWOULDBLOCK && fa_perf::active && !session[fd]->flag.server) ++fa_perf::active->blocked;
 
 	if( len == SOCKET_ERROR )
 	{//An exception has occurred
@@ -440,6 +443,10 @@ int32 send_from_fifo(int32 fd)
 			memmove(session[fd]->wdata, session[fd]->wdata + len, session[fd]->wdata_size - len);
 
 		session[fd]->wdata_size -= len;
+		if (fa_perf::active && !session[fd]->flag.server) {
+			fa_perf::active->sent += len;
+			if (session[fd]->wdata_size) ++fa_perf::active->partial;
+		}
 #ifdef SHOW_SERVER_STATS
 		socket_data_o += len;
 		socket_data_qo -= len;
@@ -868,6 +875,7 @@ int32 WFIFOSET(int32 fd, size_t len)
 
 	}
 	s->wdata_size += len;
+	if (fa_perf::active && !s->flag.server) ++fa_perf::active->packets;
 #ifdef SHOW_SERVER_STATS
 	socket_data_qo += len;
 #endif
@@ -920,7 +928,9 @@ int32 do_sockets(t_tick next)
 	timeout.tv_usec = (long)(next%1000*1000);
 
 	memcpy(&rfd, &readfds, sizeof(rfd));
+	auto perf_wait = fa_perf::active ? fa_perf::Clock::now() : fa_perf::Time{};
 	ret = sSelect(fd_max, &rfd, nullptr, nullptr, &timeout);
+	if (ret >= 0 && fa_perf::active) fa_perf::active->wait += fa_perf::ms(perf_wait,fa_perf::Clock::now());
 
 	if( ret == SOCKET_ERROR )
 	{
@@ -934,7 +944,9 @@ int32 do_sockets(t_tick next)
 #else
 	// Epoll based Event Dispatcher
 
+	auto perf_wait = fa_perf::active ? fa_perf::Clock::now() : fa_perf::Time{};
 	ret = epoll_wait( epfd, epevents, epoll_maxevents, next );
+	if (ret >= 0 && fa_perf::active) fa_perf::active->wait += fa_perf::ms(perf_wait,fa_perf::Clock::now());
 
 	if( ret == SOCKET_ERROR ){
 		if( sErrno != S_EINTR ){
@@ -1008,6 +1020,7 @@ int32 do_sockets(t_tick next)
 #endif
 
 	// parse input data on each socket
+	size_t perf_queued = 0;
 	for(i = 1; i < fd_max; i++)
 	{
 		if(!session[i])
@@ -1023,6 +1036,7 @@ int32 do_sockets(t_tick next)
 			}
 		}
 
+		if (fa_perf::active && !session[i]->flag.server) perf_queued += session[i]->wdata_size;
 		session[i]->func_parse(i);
 
 		if(!session[i])
@@ -1035,6 +1049,7 @@ int32 do_sockets(t_tick next)
 		}
 		RFIFOFLUSH(i);
 	}
+	if (fa_perf::active && perf_queued > fa_perf::active->pending) fa_perf::active->pending = perf_queued;
 
 #ifdef SHOW_SERVER_STATS
 	if (last_tick != socket_data_last_tick)
